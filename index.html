@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AquaGarden Bench</title>
-<meta name="description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물한 개를 나란히 실행하고 비교합니다.">
+<meta name="description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물두 개를 골라 실행하고 비교합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -145,7 +145,8 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   letter-spacing:.08em;
 }
 .card[aria-current="true"] .idx{color:var(--grass)}
-.card .date{font-family:var(--f-mono);font-size:.68rem;color:var(--stone-dim)}
+.card .date{font-family:var(--f-mono);font-size:.7rem;color:var(--stone)}
+.card .date.unknown{color:#d8ad80}
 .card .name{
   font-family:var(--f-disp);font-optical-sizing:auto;font-weight:600;
   font-size:1.02rem;letter-spacing:-.01em;margin:.15rem 0 0;line-height:1.25;
@@ -356,9 +357,9 @@ td.mark{text-align:center}
   <header class="head">
     <div class="brand">
       <h1>AquaGarden <em>Bench</em></h1>
-      <p>같은 핵심 요구사항, 스물한 번의 시도. 브라우저만으로 도는 3D 수족관.</p>
+      <p>같은 핵심 요구사항, 스물두 번의 시도. 브라우저만으로 도는 3D 수족관.</p>
     </div>
-    <p class="tally"><b id="tallyN">13</b> builds &nbsp;·&nbsp; <b id="tallySpan">13</b> months &nbsp;·&nbsp; <b>2</b> prompt variants</p>
+    <p class="tally"><b id="tallyN">22</b> builds &nbsp;·&nbsp; <b id="tallySpan">16</b> months &nbsp;·&nbsp; <b>2</b> prompt variants</p>
     <div class="seg" role="tablist" aria-label="보기 전환">
       <button role="tab" id="tabHome" aria-selected="true" aria-controls="paneHome">소개</button>
       <button role="tab" id="tabTank" aria-selected="false" aria-controls="paneTank">수조</button>
@@ -368,7 +369,7 @@ td.mark{text-align:center}
   </header>
 
   <div class="split">
-    <nav class="rail" id="rail" aria-label="버전 선택"></nav>
+    <nav class="rail" id="rail" aria-label="버전 선택 · 모델 출시일 최신순"></nav>
 
     <section class="home" id="paneHome" role="tabpanel" aria-labelledby="tabHome">
       <div class="home-in">
@@ -387,8 +388,8 @@ td.mark{text-align:center}
             <button class="btn" type="button" data-go="brief">프롬프트 전문</button>
           </div>
           <p class="facts">
-            <span><b id="homeN">21</b> builds</span>
-            <span><b>3D</b> · three.js</span>
+            <span><b id="homeN">22</b> builds</span>
+            <span><b>3D</b> · WebGL</span>
             <span><b>1</b> 공통 요구사항</span>
             <span><b>2</b> 참고 사진</span>
           </p>
@@ -399,7 +400,7 @@ td.mark{text-align:center}
           <p class="sub">모델마다 같은 문제를 풀게 하면 결과물이 어떻게 달라지는지, 눈으로 직접 보려고 만든 비교 저장소입니다.</p>
           <div class="trio">
             <div class="tile"><span class="k">What</span><h4>같은 과제, 다른 모델</h4>
-              <p>GPT·Gemini·Claude·Codex 등이 같은 요구사항으로 만든 3D 수족관을 모았습니다. 2025년 8월부터 지금까지의 시도가 시간순으로 쌓여 있습니다.</p></div>
+              <p>GPT·Gemini·Claude·Codex 등이 같은 요구사항으로 만든 3D 수족관을 모았습니다. 목록은 모델 출시일 최신순이며, 출시일을 모르는 버전은 맨 뒤에 있습니다.</p></div>
             <div class="tile"><span class="k">How</span><h4>하나씩 실행해 비교</h4>
               <p>선택한 버전 하나만 iframe으로 띄웁니다. 각 버전이 WebGL 씬이라 동시에 돌리면 GPU 부하가 커서입니다. 모든 버전은 독립 실행됩니다.</p></div>
             <div class="tile"><span class="k">Caution</span><h4>우열이 아니라 기록</h4>
@@ -479,7 +480,7 @@ td.mark{text-align:center}
               <img src="assets/reference.jpg" width="441" height="261" loading="eager" decoding="async"
                    alt="참고한 실제 수조 사진. 왼쪽에 이끼 낀 유목과 녹색 수초, 가운데에 회백색 바위 더미, 오른쪽에 붉은 수초와 빨간 베타, 앞쪽 바닥에는 어두운 소일이 깔려 있습니다.">
             </a>
-            <figcaption>주 참고 이미지 · 441 × 261 · 07·08을 제외한 11개 버전</figcaption>
+            <figcaption>주 참고 이미지 · 441 × 261 · 07·08을 제외한 모든 버전</figcaption>
           </figure>
           <figure class="ref">
             <a href="assets/reference-2026-05.webp" target="_blank" rel="noopener" title="원본 크기로 열기">
@@ -524,7 +525,7 @@ td.mark{text-align:center}
           <p class="tail">인터랙티브하게 감상할 수 있는 Html 파일로 만들어주세요.</p>
 
           <p class="src">
-            <b style="color:var(--umber)">스물한 개가 모두 똑같은 프롬프트 한 번으로 나온 것은 아닙니다.</b>
+            <b style="color:var(--umber)">버전마다 프롬프트를 보낸 횟수와 제작 과정이 다릅니다.</b>
             01 과 02 는 몇 시간에 걸쳐 고쳐가며 만들었고, 02 는 도중에 다른 모델로 갈아타기도 했습니다.
             어떤 조건에서 만들어졌는지는 비교표의 <b>제작 조건</b> 표에 정리해두었습니다.
           </p>
@@ -533,7 +534,7 @@ td.mark{text-align:center}
             회차마다 문장을 조금씩 다듬었고, 2026년 2월 3종 비교 때는 같은 사진을
             <code>@스크린샷 2026-02-22 오전 7.59.29.png</code> 로 첨부했습니다.
             07·08 은 2026년 5월에 별도 문장과 위의 1024 × 506 사진으로 만든 비교군입니다.
-            문장과 이미지는 달라도 핵심 요구사항은 스물한 버전 모두 같습니다.
+            모든 버전의 핵심 요구사항은 같습니다.
           </p>
         </div>
 
@@ -546,12 +547,13 @@ td.mark{text-align:center}
 /* ── data ────────────────────────────────────────────────
    Every number below is measured from the shipped file
    (byte size, line count, pinned three.js version) or read
-   from the source repository's commit date. Technique flags
+   from the build record (date) or announcement (released).
+   Release sources are linked in README.md. Technique flags
    come from static analysis of each file — see the note
    under the technique table. */
 const VERSIONS = [
   {
-    slug:"gpt-canvas", name:"GPT-5", tool:"ChatGPT Canvas", date:"2025-08-09",
+    slug:"gpt-canvas", name:"GPT-5", tool:"ChatGPT Canvas", date:"2025-08-09", released:"2025-08-07",
     repo:"https://github.com/outliner-coach/aquagarden",
     bytes:25009, lines:346, three:"0.161.0", cdn:"unpkg",
     note:"가장 이른 버전이자 가장 작은 파일. 345줄 안에 보이드 군영과 코스틱까지 밀어 넣었고, 물고기도 53마리로 가장 많습니다. 다만 조명 조절 UI는 만들지 않았고, 한 번에 나온 결과가 아니라 SVG에서 3D로 갈아엎어 가며 v4까지 다듬은 결과입니다.",
@@ -560,16 +562,16 @@ const VERSIONS = [
     f:{shader:1,instancing:1,caustics:1,shadow:0,aces:1,fog:1,tube:1,boids:1}
   },
   {
-    slug:"gemini-3-antigravity", name:"Gemini 3", tool:"Antigravity", date:"2025-11-19",
+    slug:"gemini-3-antigravity", name:"Gemini 3", tool:"Antigravity", date:"2025-11-19", released:"2025-11-18",
     repo:"https://github.com/outliner-coach/aquascape",
     bytes:1430587, lines:0, three:"0.181.2", cdn:"번들", kind:"build",
-    note:"스물한 개 중 유일한 React 빌드입니다. Antigravity가 크롬에 익스텐션을 붙여 스크린샷을 찍어가며 세 시간 가까이 만들었고, 도중에 Gemini 과부하 오류로 Claude Sonnet 4.5 thinking으로 바꿔 이어서 작업했습니다. 순수 Gemini 3 결과물로 보기 어렵습니다. 물고기마다 고유한 폐곡선을 도는 방식이라 무리 짓기는 없고, 클릭 명언은 빠졌습니다.",
+    note:"갤러리에서 유일한 React 빌드입니다. Antigravity가 크롬에 익스텐션을 붙여 스크린샷을 찍어가며 세 시간 가까이 만들었고, 도중에 Gemini 과부하 오류로 Claude Sonnet 4.5 thinking으로 바꿔 이어서 작업했습니다. 순수 Gemini 3 결과물로 보기 어렵습니다. 물고기마다 고유한 폐곡선을 도는 방식이라 무리 짓기는 없고, 클릭 명언은 빠졌습니다.",
     build:{label:"반복 수정",tone:"iter",detail:"세 시간 가까이 걸렸고, 도중에 Gemini 과부하 오류로 <b>Claude Sonnet 4.5 thinking 으로 바꿔 이어서</b> 작업했습니다. 순수 Gemini 3 결과물이 아닙니다."},
     req:{sp:4,fish:25,light:1,quote:0},
     f:{shader:1,instancing:0,caustics:1,shadow:1,aces:1,fog:1,tube:0,boids:0}
   },
   {
-    slug:"opus-4-6", name:"Opus 4.6", tool:"Claude Code", date:"2026-02-22",
+    slug:"opus-4-6", name:"Opus 4.6", tool:"Claude Code", date:"2026-02-22", released:"2026-02-05",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/opus-4-6/index.html",
     bytes:48934, lines:1227, three:"0.160.0", cdn:"jsDelivr",
     note:"같은 날 3종 비교에서 제일 오래 걸렸지만 완성도가 가장 높았습니다. 같은 날 Antigravity 버전과 조명 패널의 DOM id 와 명언 문구까지 겹칩니다.",
@@ -578,7 +580,7 @@ const VERSIONS = [
     f:{shader:0,instancing:0,caustics:0,shadow:1,aces:1,fog:1,tube:1,boids:0}
   },
   {
-    slug:"codex-5-3", name:"Codex 5.3 exhigh", tool:"Codex", date:"2026-02-22",
+    slug:"codex-5-3", name:"Codex 5.3 exhigh", tool:"Codex", date:"2026-02-22", released:"2026-02-05",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/codex-5-3/index.html",
     bytes:41153, lines:1304, three:"0.161.0", cdn:"jsDelivr",
     note:"오브젝트 표현은 아쉬웠지만, 같은 날 비교에서 유일하게 화면 전환까지 구현했습니다.",
@@ -587,7 +589,7 @@ const VERSIONS = [
     f:{shader:0,instancing:1,caustics:0,shadow:0,aces:1,fog:1,tube:1,boids:0}
   },
   {
-    slug:"gemini-3-1-pro", name:"Gemini 3.1 Pro", tool:"Antigravity", date:"2026-02-22",
+    slug:"gemini-3-1-pro", name:"Gemini 3.1 Pro", tool:"Antigravity", date:"2026-02-22", released:"2026-02-19",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gemini-3-1-pro/index.html",
     bytes:39368, lines:1079, three:"0.128.0", cdn:"unpkg",
     note:"같은 날 비교에서 압도적으로 빨랐습니다. 석 달 전 Gemini 3가 세 시간 걸리던 작업을 한 번의 프롬프트로 10분 만에 끝냈습니다. Opus 4.6 버전과 조명 패널이 사실상 같습니다.",
@@ -596,7 +598,7 @@ const VERSIONS = [
     f:{shader:0,instancing:0,caustics:0,shadow:1,aces:1,fog:1,tube:0,boids:0}
   },
   {
-    slug:"codex", name:"Codex", tool:"OpenAI Codex CLI", date:"2026-03-05",
+    slug:"codex", name:"Codex", tool:"OpenAI Codex CLI", date:"2026-03-05", released:null,
     repo:"https://github.com/outliner-coach/aquagarden_codex",
     bytes:100129, lines:3117, three:"0.161.0", cdn:"jsDelivr",
     note:"가장 큰 파일. 셰이더 주입 대신 지오메트리와 CPU 애니메이션으로 밀어붙였습니다. 리더를 뽑아 대형을 만들었다가 흩어지는 군영 상태 기계가 전체 버전 중 가장 정교합니다.",
@@ -605,7 +607,7 @@ const VERSIONS = [
     f:{shader:0,instancing:1,caustics:0,shadow:0,aces:1,fog:1,tube:0,boids:1}
   },
   {
-    slug:"claude-code-2026-05", name:"Claude Code · 2026.05", tool:"Claude Code · 모델 기록 없음", date:"2026-05-08",
+    slug:"claude-code-2026-05", name:"Claude Code · 2026.05", tool:"Claude Code · 모델 기록 없음", date:"2026-05-08", released:null,
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/claude-code-2026-05/index.html",
     bytes:35976, lines:1020, three:"0.160.0", cdn:"unpkg",
     note:"AI 폴더에서 복구한 2026년 5월 비교본입니다. 4종 50마리가 같은 종끼리 결속·정렬·분리를 계산하고, 밝기와 색온도를 각각 조절합니다. 원본 대화 기록이 없어 정확한 Claude 모델명은 추정하지 않았습니다.",
@@ -614,7 +616,7 @@ const VERSIONS = [
     f:{shader:0,instancing:0,caustics:0,shadow:1,aces:1,fog:1,tube:0,boids:1}
   },
   {
-    slug:"gpt-5-5-xhigh", name:"GPT-5.5 xhigh · 2026.05", tool:"OpenAI Codex", date:"2026-05-09",
+    slug:"gpt-5-5-xhigh", name:"GPT-5.5 xhigh · 2026.05", tool:"OpenAI Codex", date:"2026-05-09", released:"2026-04-23",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gpt-5-5-xhigh/index.html",
     bytes:73829, lines:2075, three:"0.164.1", cdn:"jsDelivr",
     note:"AI 폴더와 Codex 세션 기록에서 복구한 비교본입니다. 5종 47마리, 인스턴싱 수초, 카메라 프리셋과 밝기 조절을 구현했습니다. 물고기는 종별 궤도를 공유하지만 이웃 물고기를 계산하는 보이드 군영은 아닙니다.",
@@ -623,7 +625,7 @@ const VERSIONS = [
     f:{shader:0,instancing:1,caustics:0,shadow:1,aces:1,fog:1,tube:1,boids:0}
   },
   {
-    slug:"gemini-flash-3-5", name:"Gemini Flash 3.5", tool:"단일 파일 프로토타입", date:"2026-05-20",
+    slug:"gemini-flash-3-5", name:"Gemini Flash 3.5", tool:"단일 파일 프로토타입", date:"2026-05-20", released:"2026-05-19",
     repo:"https://github.com/outliner-coach/aquagarden_gemini_flash_3.5",
     bytes:49785, lines:1067, three:"0.128.0", cdn:"jsDelivr · cdnjs",
     note:"출시 당일 테스트. 구형 three.js(0.128)에 고정되어 있고 커스텀 셰이더 없이 표준 머티리얼과 그림자로만 구성했습니다.",
@@ -632,7 +634,7 @@ const VERSIONS = [
     f:{shader:0,instancing:0,caustics:0,shadow:1,aces:0,fog:1,tube:0,boids:0}
   },
   {
-    slug:"glm-5-3", name:"ox Alpha - GLM 5.3", tool:"OpenCode", date:"2026-08-23",
+    slug:"glm-5-3", name:"Ox Alpha · GLM-5.3-Flash", tool:"OpenCode", date:"2026-08-23", released:"2026-08-26",
     repo:"https://github.com/outliner-coach/aquagarden_omo",
     bytes:48336, lines:1154, three:"0.185.1", cdn:"jsDelivr",
     note:"가장 최신 three.js를 쓰면서도 파일은 작은 편입니다. 물리 기반 조명과 코스틱을 함께 넣었습니다.",
@@ -641,7 +643,7 @@ const VERSIONS = [
     f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:1,tube:1,boids:1}
   },
   {
-    slug:"claude-fable-5-1", name:"Claude Fable 5.1", tool:"Claude Code", date:"2026-09-02",
+    slug:"claude-fable-5-1", name:"Claude Fable 5.1", tool:"Claude Code", date:"2026-09-02", released:"2026-09-01",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/claude-fable-5-1/index.html",
     bytes:102423, lines:2302, three:"0.170.0", cdn:"jsDelivr",
     note:"참고 사진의 배치를 3D로 옮기는 데 집중했습니다. 5종 20마리가 종별 수심대를 지키며 유영하고, 네온테트라만 결속·정렬·분리 규칙으로 무리를 짓습니다.",
@@ -650,7 +652,7 @@ const VERSIONS = [
     f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:1,tube:1,boids:1}
   },
   {
-    slug:"gpt-6-astra", path:"versions/Gpt%206%20astra/index.html", name:"GPT-6 Astra", tool:"OpenAI Codex", date:"2026-09-05",
+    slug:"gpt-6-astra", path:"versions/Gpt%206%20astra/index.html", name:"GPT-6 Astra", tool:"OpenAI Codex", date:"2026-09-05", released:"2026-09-03",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/Gpt%206%20astra/index.html",
     bytes:48145, lines:546, three:"0.170.0", cdn:"jsDelivr",
     note:"공통 사진의 왼쪽 유목과 녹색 수초, 중앙의 층진 바위, 오른쪽 붉은 수초를 절차적 3D로 구현했습니다. 5종 24마리, 두 테트라 종의 군영, 조명 3종과 밝기·색온도, 오브젝트별 창작 문장을 제공합니다.",
@@ -659,7 +661,7 @@ const VERSIONS = [
     f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:1,tube:1,boids:1}
   },
   {
-    slug:"gpt-5-6-sol-xhigh", name:"GPT-5.6 Sol xhigh", tool:"OpenAI Codex", date:"2026-09-05",
+    slug:"gpt-5-6-sol-xhigh", name:"GPT-5.6 Sol xhigh", tool:"OpenAI Codex", date:"2026-09-05", released:"2026-06-26",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gpt-5-6-sol-xhigh/index.html",
     bytes:31969, lines:602, three:"0.180.0", cdn:"jsDelivr",
     note:"공통 원문과 사진만 보고 독립 구현했습니다. 4종 40마리가 같은 종 이웃의 응집·정렬·분리를 계산하고, 118장의 테이퍼 수초 잎과 62개 기포가 움직입니다. 결정론적 시간 진행과 텍스트 상태 출력도 제공합니다.",
@@ -668,7 +670,7 @@ const VERSIONS = [
     f:{shader:0,instancing:0,caustics:0,shadow:1,aces:1,fog:1,tube:1,boids:1}
   },
   {
-    slug:"gemini-3-8-flash-high", name:"Gemini 3.8 Flash High", tool:"Antigravity", date:"2026-09-05",
+    slug:"gemini-3-8-flash-high", name:"Gemini 3.8 Flash High", tool:"Antigravity", date:"2026-09-05", released:"2026-09-02",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gemini-3-8-flash-high/index.html",
     bytes:77200, lines:2226, three:"0.170.0", cdn:"jsDelivr",
     note:"공통 원문과 사진만 보고 독립 구현했습니다. 3종 23마리(하프문 레드 베타, Boids 군영 네온테트라 18마리, 바닥 밀착 팬더 코리도라스 4마리), 1,200개 이상의 헤어글라스와 붉은 로탈라 군락, 슬레이트 암석 선반 위 미니 러버덕, 동적 코스틱 투영 및 Web Audio 절차적 사운드스케이프를 제공합니다.",
@@ -677,7 +679,7 @@ const VERSIONS = [
     f:{shader:0,instancing:1,caustics:1,shadow:1,aces:1,fog:1,tube:1,boids:1}
   },
   {
-    slug:"claude-opus-5-5", name:"Claude Opus 5.5", tool:"Claude Code 서브에이전트", date:"2026-10-07",
+    slug:"claude-opus-5-5", name:"Claude Opus 5.5", tool:"Claude Code 서브에이전트", date:"2026-10-07", released:"2026-09-22",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/claude-opus-5-5/index.html",
     bytes:76803, lines:1422, three:"0.170.0", cdn:"jsDelivr",
     note:"공통 원문과 사진만 보고 독립 구현했습니다. 5종 39마리, 조명 프리셋 4종과 슬라이더 5개, 15개 분류 한국어 명언을 제공합니다.",
@@ -686,7 +688,7 @@ const VERSIONS = [
     f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:1,tube:1,boids:1}
   },
   {
-    slug:"claude-sonnet-5-5", name:"Claude Sonnet 5.5", tool:"Claude Code 서브에이전트", date:"2026-10-07",
+    slug:"claude-sonnet-5-5", name:"Claude Sonnet 5.5", tool:"Claude Code 서브에이전트", date:"2026-10-07", released:"2026-09-28",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/claude-sonnet-5-5/index.html",
     bytes:59832, lines:870, three:"0.160.0", cdn:"jsDelivr",
     note:"공통 원문과 사진만 보고 독립 구현했습니다. 5종 31마리, 조명 프리셋 3종과 슬라이더 6개, 8개 분류 한국어 명언 24개를 제공합니다.",
@@ -695,7 +697,7 @@ const VERSIONS = [
     f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:1,tube:1,boids:1}
   },
   {
-    slug:"claude-haiku-5-5", name:"Claude Haiku 5.5", tool:"Claude Code 서브에이전트", date:"2026-10-08",
+    slug:"claude-haiku-5-5", name:"Claude Haiku 5.5", tool:"Claude Code 서브에이전트", date:"2026-10-08", released:"2026-10-07",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/claude-haiku-5-5/index.html",
     bytes:36746, lines:849, three:"0.160.0", cdn:"jsDelivr",
     note:"공통 원문과 사진만 보고 독립 구현했습니다. 4종 28마리, 조명 프리셋 4종과 슬라이더 4개, 6개 분류 한국어 명언 12개를 제공합니다. 군영 로직과 코스틱은 없습니다.",
@@ -704,7 +706,7 @@ const VERSIONS = [
     f:{shader:1,instancing:1,caustics:0,shadow:1,aces:1,fog:1,tube:1,boids:0}
   },
   {
-    slug:"claude-fable-5-2", name:"Claude Fable 5.2", tool:"Claude Code 서브에이전트", date:"2026-11-10",
+    slug:"claude-fable-5-2", name:"Claude Fable 5.2", tool:"Claude Code 서브에이전트", date:"2026-11-10", released:"2026-11-09",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/claude-fable-5-2/index.html",
     bytes:114597, lines:1333, three:"0.160.0", cdn:"jsDelivr",
     note:"공통 원문과 사진만 보고 독립 구현했습니다. 5종 25마리(베타 1, 카디널 테트라 14, 골든 플래티 5, 판다 코리도라스 3, 엔젤피시 2)와 달팽이 1마리, 조명 프리셋 4종과 조명 슬라이더 5개, 21개 분류 한국어 명언 83개를 제공합니다. 유목은 TubeGeometry 가 아니라 직접 만든 관 메시입니다.",
@@ -713,7 +715,7 @@ const VERSIONS = [
     f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:1,tube:0,boids:1}
   },
   {
-    slug:"gpt-6-2-astra-xhigh", name:"GPT-6.2 Astra xhigh", tool:"OpenAI Codex CLI", date:"2026-12-14",
+    slug:"gpt-6-2-astra-xhigh", name:"GPT-6.2 Astra xhigh", tool:"OpenAI Codex CLI", date:"2026-12-14", released:"2026-11-17",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gpt-6-2-astra-xhigh/index.html",
     bytes:59712, lines:780, three:"0.160.1", cdn:"jsDelivr",
     note:"three.js 표준 머티리얼이 아니라 직접 짠 WebGL 셰이더로 그립니다. three.js 는 카메라와 가시 영역 판정에만 씁니다. 3종 15마리(하프문 베타 1, 네온테트라 11, 골든 엔젤피시 3), 밝기 슬라이더 하나, 유목·수초·바위·모래·기포·물고기 8개 대상에 16개 명언을 제공합니다. 물고기는 종별 유영 경로를 따르고 이웃과 계산하는 군영은 없습니다.",
@@ -722,7 +724,7 @@ const VERSIONS = [
     f:{shader:0,instancing:0,caustics:1,shadow:0,aces:0,fog:0,tube:0,boids:0}
   },
   {
-    slug:"gpt-6-2-sol-xhigh", name:"GPT-6.2 Sol xhigh", tool:"OpenAI Codex CLI", date:"2026-12-14",
+    slug:"gpt-6-2-sol-xhigh", name:"GPT-6.2 Sol xhigh", tool:"OpenAI Codex CLI", date:"2026-12-14", released:"2026-11-17",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gpt-6-2-sol-xhigh/index.html",
     bytes:65601, lines:1316, three:"0.160.1", cdn:"jsDelivr",
     note:"3종 12마리(베타 1, 네온테트라 8, 허니구라미 3). 유목은 TubeGeometry 가 아니라 직접 만든 관 메시입니다. 밝기 슬라이더와 낮·노을·밤 프리셋, 8개 대상 한국어 명언 8개를 제공합니다. 네온테트라는 정해 둔 무리 자리를 따라 움직일 뿐 이웃과 계산하지 않습니다. 물의 문장은 원프롬프트의 예시를 따랐습니다.",
@@ -731,13 +733,22 @@ const VERSIONS = [
     f:{shader:1,instancing:1,caustics:1,shadow:0,aces:1,fog:1,tube:0,boids:0}
   },
   {
-    slug:"gpt-6-1-terra-xhigh", name:"GPT-6.1 Terra xhigh", tool:"OpenAI Codex CLI", date:"2026-12-14",
+    slug:"gpt-6-1-terra-xhigh", name:"GPT-6.1 Terra xhigh", tool:"OpenAI Codex CLI", date:"2026-12-14", released:"2026-10-26",
     repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gpt-6-1-terra-xhigh/index.html",
     bytes:22030, lines:67, three:"0.170.0", cdn:"jsDelivr",
     note:"3종 10마리(테트라형 5, 금빛 물고기 3, 베타형 2). 종 구분은 색과 크기 정도이고 유목은 한 그루, 바위와 수초는 단순한 형태입니다. 밝기와 빛의 온도 슬라이더 둘, 물고기·수초·유목·바위 4개 분류에 명언 4개를 제공합니다. 파일이 67줄에 압축되어 있습니다.",
     build:{label:"원 프롬프트 + 제작 중 브라우저 미검증",tone:"one",detail:"OpenAI Codex CLI(reasoning effort xhigh)로 빈 폴더에서 공통 원문과 참고 사진만 보고 만들었습니다. 원프롬프트에 제출 형식 지시와 독립 구현·검증 규칙(폴더 밖 열람 금지, 가능하면 브라우저로 검증)을 덧붙였습니다. 다른 버전 코드는 열람하지 않았습니다. Codex 샌드박스와 승인 정책(never) 때문에 브라우저 도구(Playwright MCP) 호출이 거부돼 제작 중에는 문법 검사(node --check)만 했고 렌더링은 한 번도 확인하지 못했습니다(로컬 서버 포트 거부는 모델 자기 보고). 이 저장소에 넣은 뒤 크롬에서 열어 확인했습니다(제작자가 확인한 것이 아닙니다). 무수정 단일 응답 측정은 아닙니다."},
     req:{sp:3,fish:10,light:2,quote:1},
     f:{shader:0,instancing:1,caustics:0,shadow:0,aces:1,fog:1,tube:0,boids:0}
+  },
+  {
+    slug:"gpt-6-3-astra-xhigh", name:"GPT-6.3 Astra xhigh", tool:"OpenAI Codex CLI", date:"2026-12-14", released:"2026-12-11",
+    repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gpt-6-3-astra-xhigh/index.html",
+    bytes:57103, lines:1143, renderer:"WebGL 2", cdn:"없음",
+    note:"WebGL 2와 GLSL로 수면의 빛무늬, 그림자와 수중 안개를 직접 그립니다. 하프문 베타 1마리, 엔젤피시 2마리, 네온테트라 12마리, 레몬테트라 7마리로 총 4종 22마리입니다. 테트라는 정해진 경로로 무리 지어 움직입니다. 밝기와 노을·햇살·달빛을 조절할 수 있고, 물고기와 기포 등 12가지 대상을 누르면 각각 다른 명언이 열립니다.",
+    build:{label:"원 프롬프트 + 제작 중 브라우저 미검증",tone:"one",detail:"OpenAI Codex CLI 0.177.4에서 GPT-6.3 Astra(xhigh)를 실행했습니다. 공통 원문과 참고 사진에 제출 형식, 독립 구현 및 검증 규칙을 덧붙였습니다. 제작 중에는 브라우저를 실행할 수 없어 소프트웨어 렌더러로 구도와 조명을 보정했습니다. 갤러리에 넣은 뒤 별도로 Chrome에서 렌더링과 조명 조절, 클릭 명언을 확인했습니다."},
+    req:{sp:4,fish:22,light:2,quote:1},
+    f:{shader:0,instancing:0,caustics:1,shadow:0,aces:0,fog:0,tube:0,boids:0}
   }
 ];
 
@@ -766,23 +777,27 @@ const kb = n => n >= 1024*1024 ? (n/1024/1024).toFixed(1) + " MB"
                                : n + " B";
 const ko = d => d.slice(0,4) + "." + d.slice(5,7) + "." + d.slice(8,10);
 
-/* newest first; the 01…NN numbers stay tied to build order */
-VERSIONS.map((v, i) => [v, i]).reverse().forEach(([v, i]) => {
+/* Sort only the rail. Keep build numbers and comparison rows in their original order. */
+const byRelease = VERSIONS.map((v, i) => ({...v, number:i+1})).sort((a, b) =>
+  (b.released || "").localeCompare(a.released || "") || a.number - b.number);
+const rendererLabel = v => v.three ? "three " + v.three : v.renderer;
+byRelease.forEach(v => {
   const b = document.createElement("button");
   b.className = "card";
   b.type = "button";
   b.dataset.slug = v.slug;
   b.setAttribute("aria-current", "false");
   b.innerHTML =
-    '<span class="row1"><span class="idx">' + String(i+1).padStart(2,"0") + '</span>' +
-    '<span class="date">' + ko(v.date) + '</span></span>' +
+    '<span class="row1"><span class="idx">' + String(v.number).padStart(2,"0") + '</span>' +
+    (v.released ? '<span class="date">출시 ' + ko(v.released) + '</span>'
+                : '<span class="date unknown">출시일 미확인</span>') + '</span>' +
     '<span class="name">' + v.name + '</span>' +
     '<span class="tool">' + v.tool + '</span>' +
     '<span class="chips">' +
       (v.bytes ? '<span class="chip">' + kb(v.bytes) + '</span>' : '') +
       (v.lines ? '<span class="chip">' + v.lines.toLocaleString() + '줄</span>'
                 : '<span class="chip chip-alt">React 빌드</span>') +
-      '<span class="chip">three ' + v.three + '</span>' +
+      '<span class="chip">' + rendererLabel(v) + '</span>' +
     '</span>';
   b.addEventListener("click", () => { select(v.slug); showTab("tank"); });
   rail.appendChild(b);
@@ -804,14 +819,14 @@ const ALIAS = { opencode: "glm-5-3" };
 
 function select(slug){
   slug = ALIAS[slug] || slug;
-  const v = VERSIONS.find(x => x.slug === slug) || VERSIONS[VERSIONS.length-1];
+  const v = byRelease.find(x => x.slug === slug) || byRelease[0];
   current = v;
 
   rail.querySelectorAll(".card").forEach(c =>
     c.setAttribute("aria-current", String(c.dataset.slug === v.slug)));
 
   nowName.textContent = v.name;
-  nowMeta.innerHTML = ko(v.date) + "  ·  three " + v.three + (v.bytes ? "  ·  " + kb(v.bytes) : "") +
+  nowMeta.innerHTML = "제작 " + ko(v.date) + "  ·  " + rendererLabel(v) + (v.bytes ? "  ·  " + kb(v.bytes) : "") +
     '  ·  <span class="b-' + v.build.tone + '">' + v.build.label + '</span>';
   const url = v.path || "versions/" + v.slug + "/index.html";
   btnOpen.href = url;
@@ -873,7 +888,7 @@ const LIGHT_LABEL = ["없음", "밝기 하나", "있음"];
 
 cmp.innerHTML =
   '<h2>제작 조건</h2>' +
-  '<p class="sub">아래 표들을 읽기 전에 봐야 할 전제입니다. 스물한 개가 모두 같은 조건에서 만들어지지는 않았습니다. 한 번의 프롬프트로 끝난 것과, 몇 시간에 걸쳐 고쳐가며 만든 것을 나란히 놓고 우열을 가릴 수는 없습니다.</p>' +
+  '<p class="sub">버전마다 제작 조건이 다릅니다. 한 번의 프롬프트로 끝난 것과, 몇 시간에 걸쳐 고쳐가며 만든 것을 나란히 놓고 우열을 가릴 수는 없습니다.</p>' +
   '<div class="twrap"><table><thead><tr>' +
     '<th>모델</th><th>제작 방식</th><th style="white-space:normal">비고</th>' +
   '</tr></thead><tbody>' +
@@ -899,12 +914,12 @@ cmp.innerHTML =
       (v.req.quote ? '있음' : '없음') + '</span></td></tr>'
   ).join("") +
   '</tbody></table></div>' +
-  '<p class="note">스물한 번의 시도 중 두 번은 요구사항을 빠뜨렸습니다. GPT-5 는 조명 조절 UI를 아예 만들지 않았고(파일 전체에 입력 요소가 하나도 없습니다), Gemini 3 / Antigravity 는 오브젝트를 클릭해도 아무 일이 일어나지 않습니다. 씬 위 여섯 지점을 눌러봤지만 DOM 은 변하지 않았고, 번들 어디에도 한국어 문자열이 없습니다.</p>' +
+  '<p class="note">두 버전에서 요구사항이 빠졌습니다. GPT-5 는 조명 조절 UI를 아예 만들지 않았고(파일 전체에 입력 요소가 하나도 없습니다), Gemini 3 / Antigravity 는 오브젝트를 클릭해도 아무 일이 일어나지 않습니다. 씬 위 여섯 지점을 눌러봤지만 DOM 은 변하지 않았고, 번들 어디에도 한국어 문자열이 없습니다.</p>' +
 
   '<h2>규모</h2>' +
-  '<p class="sub">파일 크기와 줄 수는 배포된 파일에서 직접 잰 값이고, 날짜는 원본 저장소의 커밋 날짜입니다.</p>' +
+  '<p class="sub">파일 크기와 줄 수는 배포된 파일에서 직접 잰 값이고, 제작일은 원본 커밋 또는 제작 기록 기준입니다.</p>' +
   '<div class="twrap"><table><thead><tr>' +
-    '<th>모델</th><th>날짜</th><th>파일 크기</th><th>줄 수</th><th>three.js</th><th>CDN</th>' +
+    '<th>모델</th><th>제작일</th><th>파일 크기</th><th>줄 수</th><th>3D 기술</th><th>CDN</th>' +
   '</tr></thead><tbody>' +
   VERSIONS.map(v =>
     '<tr><td class="model">' + v.name + '<span>' + v.tool + '</span></td>' +
@@ -913,13 +928,13 @@ cmp.innerHTML =
       (v.bytes ? Math.round(v.bytes / maxBytes * 100) : 0) + '%"></span></span>' +
       (v.bytes ? kb(v.bytes) + (v.kind === "build" ? " *" : "") : "—") + '</span></td>' +
     '<td class="num">' + (v.lines ? v.lines.toLocaleString() : "번들") + '</td>' +
-    '<td class="num">' + v.three + '</td>' +
+    '<td class="num">' + rendererLabel(v) + '</td>' +
     '<td class="num">' + v.cdn + '</td></tr>'
   ).join("") +
   '</tbody></table></div>' +
 
   '<h2>기법</h2>' +
-  '<p class="sub">각 버전의 코드를 직접 읽어 판정했습니다. 이름이 아니라 실제 동작 기준이라, 예를 들어 코스틱은 바닥에 무늬를 드리우는 경우만 인정하고 물속에 떠 있는 광선 기둥은 제외했으며, 군영은 결속·정렬·분리 중 둘 이상을 이웃과 계산하는 경우만 인정했습니다.</p>' +
+  '<p class="sub">코스틱은 바닥에 빛무늬가 드리워질 때, 군영은 결속·정렬·분리 중 둘 이상을 이웃과 계산할 때 인정했습니다. 나머지 항목은 열 제목에 마우스를 올리면 보이는 three.js API 사용 여부입니다. WebGL로 직접 구현한 효과는 아래 메모에 기록했습니다.</p>' +
   '<div class="twrap"><table><thead><tr><th>모델</th>' +
     FEATURES.map(f => '<th title="' + f[2] + '">' + f[1] + '</th>').join("") +
   '</tr></thead><tbody>' +
@@ -941,7 +956,7 @@ cmp.innerHTML =
     '<td style="white-space:normal;color:var(--stone)">' + v.note + '</td></tr>'
   ).join("") +
   '</tbody></table></div>' +
-  '<p class="note">* Gemini 3 / Antigravity 버전만 단일 HTML 이 아니라 React 빌드라, 크기는 번들 전체(JS · CSS · HTML)를 합한 값입니다. 나머지 스무 개는 HTML 파일 하나의 크기입니다.</p>' +
+  '<p class="note">* Gemini 3 / Antigravity 버전만 단일 HTML 이 아니라 React 빌드라, 크기는 번들 전체(JS · CSS · HTML)를 합한 값입니다. 나머지 버전은 HTML 파일 하나의 크기입니다.</p>' +
   '<p class="note">모든 버전은 같은 핵심 요구사항으로 만들어졌습니다 — 수초와 유목과 바위로 꾸민 3D 수조, 흔들리는 수초와 올라오는 기포, 3종 이상의 자유 유영 물고기, 조절 가능한 조명, 오브젝트를 클릭하면 나오는 명언. 07·08 은 별도 문장과 참고 사진을 사용했습니다.</p>';
 
 /* ── tabs ───────────────────────────────────────────── */
@@ -958,7 +973,7 @@ function showTab(which){
     document.getElementById(tabId).setAttribute("aria-selected", String(on));
     document.getElementById(paneId).hidden = !on;
   }
-  if (which === "tank" && !current) select(VERSIONS[VERSIONS.length-1].slug);   /* load the scene only once the tank is opened */
+  if (which === "tank" && !current) select(byRelease[0].slug);   /* load the scene only once the tank is opened */
   if (which === "home" && location.hash) history.replaceState(null, "", location.pathname + location.search);
 }
 for (const [key, [tabId]] of Object.entries(TABS)) {

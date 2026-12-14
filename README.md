@@ -1,6 +1,6 @@
 # AquaGarden Bench
 
-같은 핵심 요구사항을 서로 다른 AI 모델에게 주고 받은 **브라우저 전용 3D 수족관** 스물한 개를,
+같은 핵심 요구사항을 서로 다른 AI 모델에게 주고 받은 **브라우저 전용 3D 수족관** 스물두 개를,
 한 페이지에서 골라 실행하고 비교하는 갤러리입니다.
 
 **라이브**: https://outliner-coach.github.io/aquagarden-bench/
@@ -9,8 +9,8 @@
 
 ## 공통 요구사항
 
-스물한 버전은 모두 같은 핵심 요구사항에서 출발했습니다.
-07·08을 제외한 열아홉 개는 공통 프롬프트와 사진을, 2026년 5월의 07·08은 별도 문장과 같은 두 번째 사진을 사용했습니다.
+스물두 버전은 모두 같은 핵심 요구사항에서 출발했습니다.
+07·08을 제외한 스무 개는 공통 프롬프트와 사진을, 2026년 5월의 07·08은 별도 문장과 같은 두 번째 사진을 사용했습니다.
 다만 **제작 조건은 서로 다릅니다** — 아래 「제작 조건」 절을 먼저 봐주세요.
 갤러리의 **프롬프트** 탭에서 원문과 이미지를 나란히 볼 수 있고,
 원문 파일은 [prompt.md](https://github.com/outliner-coach/aquagarden_gemini_flash_3.5/blob/main/prompt.md) 에 있습니다.
@@ -30,36 +30,44 @@
 
 ## 수록된 버전
 
-| # | 모델 | 도구 | 날짜 | 크기 | three.js | 원본 |
-|---|---|---|---|---|---|---|
-| 01 | GPT-5 | ChatGPT Canvas | 2025-08-09 | 24 KB · 345줄 | 0.161.0 | [aquagarden](https://github.com/outliner-coach/aquagarden) |
-| 02 | Gemini 3 | Antigravity | 2025-11-19 | 1.4 MB · React 빌드 | 0.181.2 | [aquascape](https://github.com/outliner-coach/aquascape) |
-| 03 | Opus 4.6 | Claude Code | 2026-02-22 | 48 KB · 1,226줄 | 0.160.0 | Slack |
-| 04 | Codex 5.3 exhigh | Codex | 2026-02-22 | 40 KB · 1,303줄 | 0.161.0 | Slack |
-| 05 | Gemini 3.1 Pro | Antigravity | 2026-02-22 | 38 KB · 1,078줄 | 0.128.0 | Slack |
-| 06 | Codex | OpenAI Codex CLI | 2026-03-05 | 98 KB · 3,116줄 | 0.161.0 | [aquagarden_codex](https://github.com/outliner-coach/aquagarden_codex) |
-| 07 | Claude Code · 2026.05 | Claude Code · 모델 기록 없음 | 2026-05-08 | 35 KB · 1,020줄 | 0.160.0 | AI 폴더 보관본 |
-| 08 | GPT-5.5 xhigh · 2026.05 | OpenAI Codex | 2026-05-09 | 72 KB · 2,075줄 | 0.164.1 | AI 폴더 + Codex 세션 |
-| 09 | Gemini Flash 3.5 | 단일 파일 프로토타입 | 2026-05-20 | 49 KB · 1,066줄 | 0.128.0 | [aquagarden_gemini_flash_3.5](https://github.com/outliner-coach/aquagarden_gemini_flash_3.5) |
-| 10 | ox Alpha - GLM 5.3 | OpenCode | 2026-08-23 | 47 KB · 1,153줄 | 0.185.1 | [aquagarden_omo](https://github.com/outliner-coach/aquagarden_omo) |
-| 11 | Claude Fable 5.1 | Claude Code | 2026-09-02 | 100 KB · 2,301줄 | 0.170.0 | 이 저장소 |
-| 12 | GPT-6 Astra | OpenAI Codex · xhigh | 2026-09-05 | 47 KB · 546줄 | 0.170.0 | 이 저장소 |
-| 13 | GPT-5.6 Sol xhigh | OpenAI Codex | 2026-09-05 | 31 KB · 602줄 | 0.180.0 | 이 저장소 |
-| 14 | Gemini 3.8 Flash High | Antigravity | 2026-09-05 | 77 KB · 2,226줄 | 0.170.0 | 이 저장소 |
-| 15 | Claude Opus 5.5 | Claude Code 서브에이전트 | 2026-10-07 | 75 KB · 1,422줄 | 0.170.0 | 이 저장소 |
-| 16 | Claude Sonnet 5.5 | Claude Code 서브에이전트 | 2026-10-07 | 58 KB · 870줄 | 0.160.0 | 이 저장소 |
-| 17 | Claude Haiku 5.5 | Claude Code 서브에이전트 | 2026-10-08 | 36 KB · 849줄 | 0.160.0 | 이 저장소 |
-| 18 | Claude Fable 5.2 | Claude Code 서브에이전트 | 2026-11-10 | 112 KB · 1,333줄 | 0.160.0 | 이 저장소 |
-| 19 | GPT-6.2 Astra xhigh | OpenAI Codex CLI | 2026-12-14 | 58 KB · 780줄 | 0.160.1 | 이 저장소 |
-| 20 | GPT-6.2 Sol xhigh | OpenAI Codex CLI | 2026-12-14 | 64 KB · 1,316줄 | 0.160.1 | 이 저장소 |
-| 21 | GPT-6.1 Terra xhigh | OpenAI Codex CLI | 2026-12-14 | 22 KB · 67줄 | 0.170.0 | 이 저장소 |
+왼쪽 목록은 **모델 출시일 최신순**입니다. 출시일은 해당 모델명으로 처음 공개된 날짜(프리뷰 포함)이며, 표의 출시일을 누르면 출처를 볼 수 있습니다.
+같은 날 출시한 모델은 벤치 번호순으로, 모델명이 기록되지 않은 06·07은 맨 아래에 표시합니다.
+벤치 번호와 비교표는 기존 제작 순서를 유지합니다.
+
+| # | 모델 | 도구 | 모델 출시일 | 제작일 | 크기 | three.js 버전 | 원본 |
+|---|---|---|---|---|---|---|---|
+| 01 | GPT-5 | ChatGPT Canvas | [2025-08-07](https://openai.com/index/introducing-gpt-5/) | 2025-08-09 | 24 KB · 345줄 | 0.161.0 | [aquagarden](https://github.com/outliner-coach/aquagarden) |
+| 02 | Gemini 3 | Antigravity | [2025-11-18](https://blog.google/products-and-platforms/products/gemini/gemini-3/) | 2025-11-19 | 1.4 MB · React 빌드 | 0.181.2 | [aquascape](https://github.com/outliner-coach/aquascape) |
+| 03 | Opus 4.6 | Claude Code | [2026-02-05](https://www.anthropic.com/news/claude-opus-4-6) | 2026-02-22 | 48 KB · 1,226줄 | 0.160.0 | Slack |
+| 04 | Codex 5.3 exhigh | Codex | [2026-02-05](https://openai.com/index/introducing-gpt-5-3-codex/) | 2026-02-22 | 40 KB · 1,303줄 | 0.161.0 | Slack |
+| 05 | Gemini 3.1 Pro | Antigravity | [2026-02-19](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/) | 2026-02-22 | 38 KB · 1,078줄 | 0.128.0 | Slack |
+| 06 | Codex | OpenAI Codex CLI | 미확인 | 2026-03-05 | 98 KB · 3,116줄 | 0.161.0 | [aquagarden_codex](https://github.com/outliner-coach/aquagarden_codex) |
+| 07 | Claude Code · 2026.05 | Claude Code · 모델 기록 없음 | 미확인 | 2026-05-08 | 35 KB · 1,020줄 | 0.160.0 | AI 폴더 보관본 |
+| 08 | GPT-5.5 xhigh · 2026.05 | OpenAI Codex | [2026-04-23](https://openai.com/index/introducing-gpt-5-5/) | 2026-05-09 | 72 KB · 2,075줄 | 0.164.1 | AI 폴더 + Codex 세션 |
+| 09 | Gemini Flash 3.5 | 단일 파일 프로토타입 | [2026-05-19](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5/) | 2026-05-20 | 49 KB · 1,066줄 | 0.128.0 | [aquagarden_gemini_flash_3.5](https://github.com/outliner-coach/aquagarden_gemini_flash_3.5) |
+| 10 | Ox Alpha · GLM-5.3-Flash | OpenCode | [2026-08-26](https://openrouter.ai/z-ai/glm-5.3-flash) | 2026-08-23 | 47 KB · 1,153줄 | 0.185.1 | [aquagarden_omo](https://github.com/outliner-coach/aquagarden_omo) |
+| 11 | Claude Fable 5.1 | Claude Code | [2026-09-01](https://www.anthropic.com/claude/fable) | 2026-09-02 | 100 KB · 2,301줄 | 0.170.0 | 이 저장소 |
+| 12 | GPT-6 Astra | OpenAI Codex · xhigh | [2026-09-03](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | 2026-09-05 | 47 KB · 546줄 | 0.170.0 | 이 저장소 |
+| 13 | GPT-5.6 Sol xhigh | OpenAI Codex | [2026-06-26](https://openai.com/index/previewing-gpt-5-6-sol/) | 2026-09-05 | 31 KB · 602줄 | 0.180.0 | 이 저장소 |
+| 14 | Gemini 3.8 Flash High | Antigravity | [2026-09-02](https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/) | 2026-09-05 | 77 KB · 2,226줄 | 0.170.0 | 이 저장소 |
+| 15 | Claude Opus 5.5 | Claude Code 서브에이전트 | [2026-09-22](https://www.anthropic.com/news/models) | 2026-10-07 | 75 KB · 1,422줄 | 0.170.0 | 이 저장소 |
+| 16 | Claude Sonnet 5.5 | Claude Code 서브에이전트 | [2026-09-28](https://www.anthropic.com/news/models) | 2026-10-07 | 58 KB · 870줄 | 0.160.0 | 이 저장소 |
+| 17 | Claude Haiku 5.5 | Claude Code 서브에이전트 | [2026-10-07](https://www.anthropic.com/news/models) | 2026-10-08 | 36 KB · 849줄 | 0.160.0 | 이 저장소 |
+| 18 | Claude Fable 5.2 | Claude Code 서브에이전트 | [2026-11-09](https://www.anthropic.com/news/models) | 2026-11-10 | 112 KB · 1,333줄 | 0.160.0 | 이 저장소 |
+| 19 | GPT-6.2 Astra xhigh | OpenAI Codex CLI | [2026-11-17](https://help.openai.com/en/articles/9624314-model-release-notes) | 2026-12-14 | 58 KB · 780줄 | 0.160.1 | 이 저장소 |
+| 20 | GPT-6.2 Sol xhigh | OpenAI Codex CLI | [2026-11-17](https://help.openai.com/en/articles/9624314-model-release-notes) | 2026-12-14 | 64 KB · 1,316줄 | 0.160.1 | 이 저장소 |
+| 21 | GPT-6.1 Terra xhigh | OpenAI Codex CLI | [2026-10-26](https://help.openai.com/en/articles/9624314-model-release-notes) | 2026-12-14 | 22 KB · 67줄 | 0.170.0 | 이 저장소 |
+| 22 | GPT-6.3 Astra xhigh | OpenAI Codex CLI | [2026-12-11](https://openai.com/index/introducing-gpt-6-3-astra/) | 2026-12-14 | 56 KB · 1,143줄 | 미사용 (WebGL 2) | 이 저장소 |
+
+02는 최초 사용 모델인 Gemini 3의 출시일을 기준으로 정렬했습니다.
+10은 [GLM-5.3-Flash가 Ox Alpha라는 이름으로 테스트되던 기간](https://z.ai/blog/glm-5.3-flash)에 제작되어 정식 공개일보다 제작일이 앞섭니다.
 
 01·06·09·10 은 원본 저장소에서, 03·04·05 는 사내 슬랙에 공유된 첨부 파일에서,
 07·08 은 `/Users/friends/ai`의 과거 테스트 폴더에서 **수정 없이 그대로** 가져왔습니다.
 02 는 `gh-pages` 빌드를 그대로 받아 자산 경로만 상대 경로로 고쳤습니다.
-11·12·13·14·15·16·17·18·19·20·21 은 이 저장소에서 처음 만들어졌습니다.
+11번부터 22번까지는 이 저장소에서 처음 만들어졌습니다.
 
-02 를 뺀 스무 개는 HTML 파일 하나로 끝나고, 02 만 React 빌드라 번들이 함께 들어 있습니다.
+02 를 뺀 스물한 개는 HTML 파일 하나로 끝나고, 02 만 React 빌드라 번들이 함께 들어 있습니다.
 
 제외한 것: `aquagarden-for-builder`(요청에 따라).
 
@@ -69,7 +77,7 @@
 
 ```
 index.html                                  갤러리 (수조 · 비교표 · 프롬프트)
-assets/reference.jpg                        기존 열 버전의 공통 참고 이미지
+assets/reference.jpg                        07·08을 제외한 스무 버전의 공통 참고 이미지
 assets/reference-2026-05.webp               07·08 이 공유한 2026년 5월 참고 이미지
 versions/gpt-canvas/index.html              01
 versions/gemini-3-antigravity/              02  React 빌드 (index.html + assets/)
@@ -92,6 +100,7 @@ versions/claude-fable-5-2/index.html        18
 versions/gpt-6-2-astra-xhigh/index.html     19
 versions/gpt-6-2-sol-xhigh/index.html       20
 versions/gpt-6-1-terra-xhigh/index.html     21
+versions/gpt-6-3-astra-xhigh/index.html     22
 ```
 
 갤러리는 선택한 버전 **하나만** iframe으로 불러옵니다.
@@ -108,7 +117,7 @@ python3 -m http.server 8790
 ```
 
 브라우저에서 <http://localhost:8790> 을 엽니다.
-빌드 과정은 없고, three.js 는 각 파일이 CDN에서 직접 불러옵니다.
+빌드 과정은 없습니다. 대부분의 버전은 CDN에서 three.js를 불러오며, 22번은 브라우저의 WebGL 2만 사용합니다.
 주소만 열면 **소개** 화면(아쿠아벤치 설명, 공통 프롬프트와 참고 사진)이 먼저 나오고,
 `#claude-fable-5-1` 처럼 해시를 붙이면 소개를 건너뛰고 특정 버전으로 바로 열립니다.
 
@@ -116,10 +125,12 @@ python3 -m http.server 8790
 
 ## 비교표에 대하여
 
-**규모** 표의 파일 크기와 줄 수는 배포된 파일에서 직접 잰 값이고, 날짜는 원본 저장소의 커밋 날짜입니다.
+**규모** 표의 파일 크기와 줄 수는 배포된 파일에서 직접 잰 값이고, 제작일은 원본 커밋 또는 제작 기록 기준입니다.
 
 **기법** 표는 각 버전의 코드를 직접 읽어 판정했습니다.
-이름이 아니라 실제 동작 기준입니다. 예를 들어 코스틱은 바닥에 무늬를 드리우는 경우만 인정하고
+셰이더 주입·인스턴싱·그림자·ACES·안개·튜브 유목은 지정된 three.js API를 썼는지 확인합니다.
+직접 작성한 WebGL 코드로 구현한 효과는 각 버전의 메모에 기록합니다.
+코스틱은 바닥에 무늬를 드리우는 경우만 인정하고
 물속에 떠 있는 광선 기둥(`addCaustics` 라는 이름을 쓰더라도)은 제외했으며,
 군영은 결속·정렬·분리 중 둘 이상을 이웃과 계산하는 경우만 인정했습니다.
 `boid` 라는 단어를 한 번도 쓰지 않고 세 규칙을 다 구현한 파일이 있어, 키워드 검색으로는 판정할 수 없었습니다.
@@ -128,7 +139,7 @@ python3 -m http.server 8790
 
 ## 제작 조건 — 같은 조건이 아닙니다
 
-**스물한 개가 모두 같은 프롬프트 한 번으로 나온 것은 아닙니다.**
+**버전마다 프롬프트를 보낸 횟수와 제작 과정이 다릅니다.**
 한 번에 끝난 것과 몇 시간 고쳐가며 만든 것을 나란히 놓고 우열을 가릴 수는 없으니,
 아래를 전제로 나머지 표를 봐주세요.
 
@@ -143,7 +154,7 @@ python3 -m http.server 8790
 | 07 | Claude Code · 2026.05 | 원 프롬프트 추정 | 같은 시각·사진의 비교본이나 대화 원문과 정확한 모델명은 기록 없음 |
 | 08 | GPT-5.5 xhigh · 2026.05 | 원 프롬프트 + 보완 1회 | 최초 구현 이틀 뒤 “더 잘 만들어봅시다”로 개선 |
 | 09 | Gemini Flash 3.5 | 확인 안 됨 | 기록 없음 |
-| 10 | ox Alpha - GLM 5.3 | 확인 안 됨 | 기록 없음 |
+| 10 | Ox Alpha · GLM-5.3-Flash | 확인 안 됨 | 기록 없음 |
 | 11 | Claude Fable 5.1 | 원 프롬프트 + 보완 1회 | 만든 뒤 참고 사진과 대조해 하드스케이프와 수초를 한 차례 다듬음 |
 | 12 | GPT-6 Astra | 원 프롬프트 + 실행 검증 | 공통 원문·사진으로 구현하고 브라우저 검증 및 필요한 보정을 수행. 무수정 단일 응답 측정은 아님 |
 | 13 | GPT-5.6 Sol xhigh | 원 프롬프트 + 실행 검증 | 공통 원문·사진만 보고 독립 구현하고, 브라우저 검증에서 발견한 수초 형태와 전체화면 동작을 보정 |
@@ -155,6 +166,7 @@ python3 -m http.server 8790
 | 19 | GPT-6.2 Astra xhigh | 원 프롬프트 + 제작 중 브라우저 미검증 | OpenAI Codex CLI(xhigh)로 빈 폴더에서 공통 원문·사진만 보고 제작. 원프롬프트에 제출 형식 지시와 독립 구현·검증 규칙(폴더 밖 열람 금지, 가능하면 브라우저로 검증)을 덧붙임. Codex 샌드박스와 승인 정책(never) 때문에 브라우저 도구(Playwright MCP) 호출이 거부돼 헤드리스 Chrome 실행도 비정상 종료돼 실제 브라우저 검증을 못 함(소프트웨어 OpenGL 렌더러로 장면을 재생해 몇 차례 스스로 보정). 무수정 단일 응답 측정은 아님 |
 | 20 | GPT-6.2 Sol xhigh | 원 프롬프트 + 제작 중 브라우저 미검증 | OpenAI Codex CLI(xhigh)로 빈 폴더에서 공통 원문·사진만 보고 제작. 원프롬프트에 제출 형식 지시와 독립 구현·검증 규칙(폴더 밖 열람 금지, 가능하면 브라우저로 검증)을 덧붙임. Codex 샌드박스와 승인 정책(never) 때문에 브라우저 도구(Playwright MCP) 호출이 거부돼 실제 브라우저 검증을 못 함(node 로 장면 생성만 확인). 초반 Codex 기억 파일을 수족관 키워드로 검색(규칙 위반, 0건). 외부 조회는 context7 three.js 문서·three.js CDN 파일·자기 index.html 뿐(세션 기록 확인), 다른 수족관 버전 열람 없음. 무수정 단일 응답 측정은 아님 |
 | 21 | GPT-6.1 Terra xhigh | 원 프롬프트 + 제작 중 브라우저 미검증 | OpenAI Codex CLI(xhigh)로 빈 폴더에서 공통 원문·사진만 보고 제작. 원프롬프트에 제출 형식 지시와 독립 구현·검증 규칙(폴더 밖 열람 금지, 가능하면 브라우저로 검증)을 덧붙임. Codex 샌드박스와 승인 정책(never) 때문에 브라우저 도구(Playwright MCP) 호출이 거부돼 제작 중에는 문법 검사만 하고 렌더링은 확인하지 못함. 무수정 단일 응답 측정은 아님 |
+| 22 | GPT-6.3 Astra xhigh | 원 프롬프트 + 제작 중 브라우저 미검증 | OpenAI Codex CLI 0.177.4(xhigh)로 공통 원문과 사진을 제공하고 제출 형식·독립 구현·검증 규칙을 덧붙임. 제작 중에는 소프트웨어 렌더러로 구도와 조명을 보정하고, 수록 후 별도로 브라우저에서 검증 |
 
 특히 **02 는 순수 Gemini 3 결과물로 보기 어렵습니다.** 중간에 모델을 갈아탔습니다.
 
@@ -173,7 +185,7 @@ python3 -m http.server 8790
 | Claude Code · 2026.05 | 4종 50마리 | 있음 | 있음 |
 | GPT-5.5 xhigh · 2026.05 | 5종 47마리 | 밝기 하나 | 있음 |
 | Gemini Flash 3.5 | 3종 10마리 | 있음 | 있음 |
-| ox Alpha - GLM 5.3 | 4종 18마리 | 있음 | 있음 |
+| Ox Alpha · GLM-5.3-Flash | 4종 18마리 | 있음 | 있음 |
 | Claude Fable 5.1 | 5종 20마리 | 있음 | 있음 |
 | GPT-6 Astra | 5종 24마리 | 있음 | 있음 · 창작 문장 |
 | GPT-5.6 Sol xhigh | 4종 40마리 | 밝기 하나 | 있음 · 창작 문장 |
@@ -185,6 +197,7 @@ python3 -m http.server 8790
 | GPT-6.2 Astra xhigh | 3종 15마리 | 밝기 하나 | 있음 |
 | GPT-6.2 Sol xhigh | 3종 12마리 | 있음 | 있음 |
 | GPT-6.1 Terra xhigh | 3종 10마리 | 있음 | 있음 |
+| GPT-6.3 Astra xhigh | 4종 22마리 | 있음 | 있음 |
 
 - **GPT-5** — 파일 전체에 `<input>` 도 `<button>` 도 하나 없습니다. 조명 UI 자체를 만들지 않았습니다.
 - **Gemini 3 / Antigravity** — 씬 위 여섯 지점을 클릭해봤지만 DOM 이 전혀 변하지 않고,
@@ -192,14 +205,14 @@ python3 -m http.server 8790
 
 19·20·21 은 제작자가 브라우저로 확인하지 못했지만, 이 저장소에서 크롬으로 열어 세 개 모두 렌더링되고 콘솔 오류 없이(favicon 404 제외) 조명 조절과 클릭 명언이 동작하는 것을 확인했습니다.
 
-물고기 종 수는 스물한 개 모두 통과했습니다.
+스물두 버전 모두 물고기 3종 이상을 구현했습니다.
 
 ## 알려진 특이사항
 
 원본을 그대로 두는 게 벤치마크의 요점이라, 아래는 **고치지 않고 남겨둔 것들**입니다.
 모두 화면에는 영향이 없고 콘솔에서만 보입니다.
 
-- **10 ox Alpha - GLM 5.3** — 로딩 직후 `GL_INVALID_FRAMEBUFFER_OPERATION` 경고가 100개 가까이 쏟아집니다.
+- **10 Ox Alpha · GLM-5.3-Flash** — 로딩 직후 `GL_INVALID_FRAMEBUFFER_OPERATION` 경고가 100개 가까이 쏟아집니다.
   `renderer.setSize` 를 iframe 의 실제 크기가 잡히기 전에 부르는 탓으로 보이며,
   로딩 화면이 3~11초로 들쭉날쭉합니다. 결국에는 정상적으로 렌더링됩니다.
 - **01 GPT-5** — 자체 `console.assert` 가 매번 실패합니다
@@ -337,3 +350,15 @@ GPT-6.1 Terra를 OpenAI Codex CLI(`xhigh`)로 호출해 같은 조건으로 만�
 - 밝기·빛의 온도 슬라이더 둘. 물고기·수초·유목·바위 4개 분류에 명언 4개.
 - 제작 중에는 브라우저 도구 호출이 거부돼 문법 검사만 했습니다. 이 저장소에서 크롬으로 열어 렌더링과 클릭 명언을 확인했습니다.
 - 바로 실행: https://outliner-coach.github.io/aquagarden-bench/#gpt-6-1-terra-xhigh
+
+## 22번 버전에 대하여
+
+GPT-6.3 Astra를 OpenAI Codex CLI(`xhigh`)로 실행했습니다.
+[제작·검증 기록](versions/gpt-6-3-astra-xhigh/README.md)과 [원프롬프트 및 제출 조건](versions/gpt-6-3-astra-xhigh/prompt.md)을 참고하세요.
+
+- WebGL 2와 GLSL로 구현한 단일 HTML입니다. 외부 라이브러리와 이미지 요청이 없습니다.
+- 하프문 베타 1마리, 엔젤피시 2마리, 네온테트라 12마리, 레몬테트라 7마리로 총 4종 22마리입니다. 테트라는 무리별 경로를 따라 움직이며 이웃 개체와의 거리를 계산하지 않습니다.
+- 밝기 슬라이더와 노을·햇살·달빛 프리셋이 있습니다. 물고기 4종과 물·모래·바위·유목·수초·이끼·자갈·기포에 명언이 하나씩 있어 총 12개입니다.
+- 바닥의 코스틱, 그림자와 수중 안개를 직접 구현했습니다. 기법 표에서 그림자와 안개는 three.js API를 사용한 경우에만 표시합니다.
+- 제작 중에는 소프트웨어 렌더러로 장면을 보정했습니다. 수록 과정에서 별도로 Chrome에서 단독 실행과 갤러리 화면을 열어 보고, 일시 정지 상태에서 밝기 0~100%, 조명 3종, 명언 12종을 확인했습니다.
+- [22번 수조 바로 열기](https://outliner-coach.github.io/aquagarden-bench/#gpt-6-3-astra-xhigh)
