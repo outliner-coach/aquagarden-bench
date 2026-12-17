@@ -81,6 +81,7 @@
 index.html                                  갤러리 (수조 · 비교표 · 프롬프트)
 assets/reference.jpg                        07·08을 제외한 스물두 버전의 공통 참고 이미지
 assets/reference-2026-05.webp               07·08 이 공유한 2026년 5월 참고 이미지
+assets/og-image.jpg                         링크 미리보기 썸네일 (22 GPT-6.3 Astra 화면, 1200×630)
 versions/gpt-canvas/index.html              01
 versions/gemini-3-antigravity/              02  React 빌드 (index.html + assets/)
 versions/opus-4-6/index.html                03
