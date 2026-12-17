@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 디지털 네이처 수족관</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1d2b36 0%, #0b1116 70%, #05080b 100%);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+      color: #eef5f9;
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* 상단 타이틀 & 가이드 */
+    .header-bar {
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .header-bar h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f0f8ff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-bar p {
+      margin-top: 5px;
+      font-size: 0.82rem;
+      color: rgba(220, 238, 250, 0.78);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    /* 우측 조명 컨트롤 패널 */
+    .control-panel {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      width: 270px;
+      background: rgba(13, 22, 30, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 16px 18px;
+      z-index: 20;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #d9f0ff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cfe8f9;
+      font-size: 0.74rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .panel-body.collapsed {
+      display: none;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #dbeaf5;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(130, 210, 255, 0.45);
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(56, 165, 232, 0.38), rgba(40, 120, 200, 0.32));
+      border-color: rgba(120, 210, 255, 0.75);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 0 12px rgba(72, 180, 255, 0.25);
+    }
+
+    .control-group {
+      margin-bottom: 11px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 2px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.77rem;
+      color: rgba(220, 236, 248, 0.85);
+      margin-bottom: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #54b6ff;
+      cursor: pointer;
+      height: 5px;
+      border-radius: 4px;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+      padding: 1px;
+    }
+
+    /* 명언 모달 카드 */
+    .quote-card {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      max-width: 580px;
+      width: calc(100% - 40px);
+      background: rgba(12, 22, 31, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(155, 220, 255, 0.28);
+      border-radius: 18px;
+      padding: 20px 26px;
+      z-index: 25;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .quote-card.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .quote-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .quote-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #8ad4ff;
+      background: rgba(80, 180, 255, 0.15);
+      border: 1px solid rgba(120, 200, 255, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .quote-close {
+      background: none;
+      border: none;
+      color: rgba(220, 235, 245, 0.65);
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .quote-close:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .quote-text {
+      font-size: 0.98rem;
+      line-height: 1.62;
+      color: #f4faff;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      word-keep: keep-all;
+    }
+
+    .quote-author {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: rgba(180, 215, 240, 0.82);
+      text-align: right;
+      font-style: italic;
+    }
+
+    /* 호버 툴팁 */
+    .hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(10, 18, 26, 0.85);
+      border: 1px solid rgba(140, 215, 255, 0.35);
+      color: #e8f6ff;
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      z-index: 30;
+      opacity: 0;
+      transform: translate(-50%, -135%);
+      transition: opacity 0.15s ease;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    .hover-tooltip.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 640px) {
+      .control-panel {
+        width: 225px;
+        top: 14px;
+        right: 14px;
+        padding: 12px 14px;
+      }
+      .header-bar {
+        top: 14px;
+        left: 14px;
+        max-width: 50%;
+      }
+      .header-bar h1 {
+        font-size: 1.02rem;
+      }
+      .header-bar p {
+        font-size: 0.72rem;
+      }
+      .quote-card {
+        padding: 16px 18px;
+        bottom: 16px;
+      }
+      .quote-text {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="header-bar">
+    <h1>네이처 아쿠아리움 3D</h1>
+    <p>드래그하여 시점 회전 · 물고기, 수초, 바위, 유목 등 오브제를 클릭해 명언을 감상하세요</p>
+  </div>
+
+  <div class="control-panel">
+    <div class="panel-header">
+      <div class="panel-title">조명 & 수조 컨트롤</div>
+      <button class="toggle-btn" id="togglePanelBtn">접기</button>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <div class="preset-grid">
+        <button class="preset-btn active" data-preset="daylight">자연 태양광</button>
+        <button class="preset-btn" data-preset="vivid">수초 생장등</button>
+        <button class="preset-btn" data-preset="sunset">노을빛 수조</button>
+        <button class="preset-btn" data-preset="moonlight">심야 달빛</button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>메인 조명 밝기</span>
+          <span id="intensityVal">100%</span>
+        </div>
+        <input type="range" id="lightIntensity" min="15" max="200" value="100" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>주변광 (수중 산란광)</span>
+          <span id="ambientVal">100%</span>
+        </div>
+        <input type="range" id="ambientIntensity" min="20" max="180" value="100" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>조명 색상 커스텀</span>
+        </div>
+        <input type="color" id="lightColor" value="#fff9eb" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>공기 기포량</span>
+          <span id="bubbleVal">보통</span>
+        </div>
+        <input type="range" id="bubbleRate" min="10" max="100" value="65" />
+      </div>
+    </div>
+  </div>
+
+  <div class="quote-card" id="quoteCard">
+    <div class="quote-badge-row">
+      <span class="quote-badge" id="quoteCategory">물고기</span>
+      <button class="quote-close" id="quoteCloseBtn" title="닫기">&times;</button>
+    </div>
+    <div class="quote-text" id="quoteText">
+      "많은 사람들이 평생을 낚시를 하면서도, 그들이 추구하는 것이 물고기가 아니라는 것을 깨닫지 못한다."
+    </div>
+    <div class="quote-author" id="quoteAuthor">- 헨리 데이비드 소로우</div>
+  </div>
+
+  <div class="hover-tooltip" id="hoverTooltip">클릭하여 명언 보기</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. 오브제별 명언 데이터베이스
+    // =========================================================================
+    const QUOTES_DB = {
+      betta: {
+        label: '크림슨 베타 (투어)',
+        quotes: [
+          { text: '많은 사람들이 평생을 낚시를 하면서도, 그들이 추구하는 것이 물고기가 아니라는 것을 깨닫지 못한다.', author: '헨리 데이비드 소로우' },
+          { text: '물고기가 물을 떠나 살 수 없듯, 나다움을 잃어버린 영혼은 어디에서도 자유로울 수 없다.', author: '장자 (莊子)' },
+          { text: '가장 화려한 지느러미는 가장 고요한 물속에서 비로소 온전한 춤이 된다.', author: '수중 명상록' }
+        ]
+      },
+      tetra: {
+        label: '네온 테트라 무리',
+        quotes: [
+          { text: '작은 빛들이 모여 어두운 물속에 은하수를 만든다. 우리 역시 서로에게 그런 반짝임이다.', author: '알베르 카뮈 (변주)' },
+          { text: '많은 사람들이 평생을 낚시를 하면서도, 그들이 추구하는 것이 물고기가 아니라는 것을 깨닫지 못한다.', author: '헨리 데이비드 소로우' },
+          { text: '바다에 사는 물고기는 바다의 깊이를 재지 않고, 다만 그 흐름을 온몸으로 유영할 뿐이다.', author: '류시화' }
+        ]
+      },
+      guppy: {
+        label: '골든 선셋 구피',
+        quotes: [
+          { text: '살아 있는 물고기는 물살을 거슬러 오르고, 멈춰버린 것만이 물결에 휩쓸려 떠내려간다.', author: '그리스 격언' },
+          { text: '많은 사람들이 평생을 낚시를 하면서도, 그들이 추구하는 것이 물고기가 아니라는 것을 깨닫지 못한다.', author: '헨리 데이비드 소로우' },
+          { text: '자유란 정해진 수조가 없는 것이 아니라, 주어진 물속에서 자신만의 궤적을 그리는 일이다.', author: '폴 발레리 (변주)' }
+        ]
+      },
+      cory: {
+        label: '코리도라스',
+        quotes: [
+          { text: '가장 낮은 바닥을 성실하게 살피는 이가 수조 전체를 가장 맑게 지킨다.', author: '노자 도덕경 (변주)' },
+          { text: '서두르지 않아도 괜찮다. 자연은 결코 서두르는 법이 없으나 모든 것을 완수한다.', author: '노자 (老子)' }
+        ]
+      },
+      driftwood: {
+        label: '고목 유목 (流木)',
+        quotes: [
+          { text: '나무는 숲을 떠나 물속에 가라앉아서도 또 다른 생명들의 숲이 되어준다.', author: '존 뮤어 (변주)' },
+          { text: '오랜 세월 물결에 깎이고 다듬어진 상처들이 결국 가장 아름다운 결을 만든다.', author: '헤르만 헤세' },
+          { text: '뿌리 깊은 나무는 모습이 바뀌어도 자신이 품었던 생명의 기억을 잃지 않는다.', author: '헨리 데이비드 소로우' }
+        ]
+      },
+      rock: {
+        label: '층암 청룡석 바위',
+        quotes: [
+          { text: '물방울이 바위를 뚫는 것은 힘 때문이 아니라, 멈추지 않는 꾸준함 때문이다.', author: '오비디우스' },
+          { text: '바위는 흐르는 물을 막아서지 않고, 다만 물이 돌아가며 노래할 수 있게 자리를 지킨다.', author: '산수화 화론' },
+          { text: '천 년의 침묵을 견딘 돌 위에도 여린 초록빛 이끼는 피어난다.', author: '바쇼 (영감)' }
+        ]
+      },
+      greenPlant: {
+        label: '초록 수초와 이끼',
+        quotes: [
+          { text: '부드럽고 유연한 풀잎이 물살에 몸을 맡길 때, 가장 거센 파도도 그것을 꺾지 못한다.', author: '노자 (老子)' },
+          { text: '자연의 걸음걸이에 귀를 기울여라. 그 비밀은 언제나 인내와 고요한 성장에 있다.', author: '랄프 왈도 에머슨' },
+          { text: '작은 산소 방울 하나를 피워 올리기 위해 수초는 온종일 빛을 품는다.', author: '레이첼 카슨 (영감)' }
+        ]
+      },
+      redPlant: {
+        label: '붉은 루드위지아 수초',
+        quotes: [
+          { text: '푸른 물속에서도 자신만의 붉은 빛깔을 피워내는 용기가 풍경을 완성한다.', author: '괴테' },
+          { text: '대지는 꽃과 잎사귀의 색채를 빌려 미소 짓는다.', author: '랄프 왈도 에머슨' }
+        ]
+      },
+      duck: {
+        label: '바위 끝 작은 노란 오리',
+        quotes: [
+          { text: '수면 위에서는 평온한 오리처럼 보이되, 보이지 않는 곳에서도 여유를 잃지 마라.', author: '마이클 케인 (변주)' },
+          { text: '거대한 자연 속 작은 유머 하나가 우리의 하루를 숨 쉬게 만든다.', author: '찰리 채플린 (영감)' },
+          { text: '가끔은 바위 끝에 가만히 앉아 물고기들이 지나가는 풍경을 바라보는 것만으로 충분하다.', author: '린위탕' }
+        ]
+      }
+    };
+
+    const quoteIndices = {};
+
+    // =========================================================================
+    // 2. 씬, 카메라, 렌더러 설정
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x132c38, 0.024);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0.3, 1.1, 16.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.target.set(0, -0.35, 0);
+    controls.minDistance = 7.5;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.56;
+    controls.minPolarAngle = Math.PI * 0.12;
+
+    // 수조 규격 상수
+    const TANK = {
+      width: 14.4,
+      height: 7.6,
+      depth: 7.4,
+      waterTop: 3.45,
+      floorY: -2.85
+    };
+
+    // 클릭 인터랙션 등록 배열
+    const interactables = [];
+    function registerInteractable(object3D, categoryKey) {
+      object3D.userData.quoteCategory = categoryKey;
+      object3D.traverse((child) => {
+        if (child.isMesh) {
+          child.userData.quoteCategory = categoryKey;
+          interactables.push(child);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. 프로시저럴 텍스처 생성 유틸리티
+    // =========================================================================
+    function createNoiseTexture(baseHex, accentHex, darkHex, scale = 128, streak = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = scale;
+      canvas.height = scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, scale, scale);
+
+      for (let i = 0; i < scale * scale * 0.45; i++) {
+        const x = Math.random() * scale;
+        const y = Math.random() * scale;
+        const w = streak ? 4 + Math.random() * 16 : 1 + Math.random() * 2.5;
+        const h = streak ? 1 + Math.random() * 2.2 : 1 + Math.random() * 2.5;
+        ctx.fillStyle = Math.random() > 0.5 ? accentHex : darkHex;
+        ctx.globalAlpha = 0.14 + Math.random() * 0.25;
+        ctx.fillRect(x, y, w, h);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // 수면 빛 일렁임(Caustics) 텍스처
+    function createCausticTexture() {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = 'rgba(175, 235, 255, 0.28)';
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 36; i++) {
+        ctx.beginPath();
+        const cx = Math.random() * size;
+        const cy = Math.random() * size;
+        const r = 18 + Math.random() * 44;
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const rockTex = createNoiseTexture('#565e53', '#7c876e', '#2c312b', 128, true);
+    rockTex.repeat.set(2, 2);
+    const woodTex = createNoiseTexture('#5a402c', '#7a5a3e', '#332215', 128, true);
+    const soilTex = createNoiseTexture('#25201c', '#3b332b', '#14110e', 256, false);
+    soilTex.repeat.set(4, 3);
+    const sandTex = createNoiseTexture('#c29b68', '#dfb986', '#8d6b41', 128, false);
+    sandTex.repeat.set(3, 2);
+
+    // =========================================================================
+    // 4. 조명 시스템
+    // =========================================================================
+    const ambientLight = new THREE.AmbientLight(0x8bc8e8, 0.95);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xdff6ff, 0x263324, 0.85);
+    scene.add(hemiLight);
+
+    const mainSpotLight = new THREE.DirectionalLight(0xfff9eb, 2.25);
+    mainSpotLight.position.set(1.5, 10.5, 3.2);
+    mainSpotLight.castShadow = true;
+    mainSpotLight.shadow.mapSize.width = 2048;
+    mainSpotLight.shadow.mapSize.height = 2048;
+    mainSpotLight.shadow.camera.near = 2;
+    mainSpotLight.shadow.camera.far = 22;
+    mainSpotLight.shadow.camera.left = -8.5;
+    mainSpotLight.shadow.camera.right = 8.5;
+    mainSpotLight.shadow.camera.top = 5.5;
+    mainSpotLight.shadow.camera.bottom = -5.5;
+    mainSpotLight.shadow.bias = -0.0008;
+    scene.add(mainSpotLight);
+
+    // 좌/우 포인트 보조광 (수초 색감 강조)
+    const leftAccentLight = new THREE.PointLight(0x88ffaa, 0.8, 14);
+    leftAccentLight.position.set(-4.5, 2.8, 1.5);
+    scene.add(leftAccentLight);
+
+    const rightAccentLight = new THREE.PointLight(0xff8fa8, 0.9, 14);
+    rightAccentLight.position.set(4.8, 2.5, 1.2);
+    scene.add(rightAccentLight);
+
+    // 상단 LED 조명 기구 외형 (분위기 연출)
+    const lampGroup = new THREE.Group();
+    const lampBarGeo = new THREE.BoxGeometry(12.6, 0.22, 1.6);
+    const lampBarMat = new THREE.MeshStandardMaterial({ color: 0x222830, metalness: 0.75, roughness: 0.25 });
+    const lampBar = new THREE.Mesh(lampBarGeo, lampBarMat);
+    lampBar.position.set(0, TANK.height / 2 + 1.1, 0);
+    lampGroup.add(lampBar);
+
+    const ledGlowGeo = new THREE.PlaneGeometry(12.0, 1.25);
+    const ledGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff9eb, side: THREE.DoubleSide });
+    const ledGlow = new THREE.Mesh(ledGlowGeo, ledGlowMat);
+    ledGlow.rotation.x = Math.PI / 2;
+    ledGlow.position.set(0, TANK.height / 2 + 0.98, 0);
+    lampGroup.add(ledGlow);
+
+    // 조명 거치대 프레임
+    [-6.3, 6.3].forEach((xPos) => {
+      const stand = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.05, 1.3, 12),
+        new THREE.MeshStandardMaterial({ color: 0x8a99a8, metalness: 0.9, roughness: 0.15 })
+      );
+      stand.position.set(xPos, TANK.height / 2 + 0.45, 0);
+      lampGroup.add(stand);
+    });
+    scene.add(lampGroup);
+
+    // =========================================================================
+    // 5. 수조 유리, 물 표면, 바닥재 (첨부 사진의 좌측 모래 + 우측 흑사 소일 재현)
+    // =========================================================================
+    function buildAquariumStructure() {
+      const tankGroup = new THREE.Group();
+
+      // 후면 반투명 미스트 배경판 (사진 속 밝은 반투명 배경 느낌)
+      const backBackdrop = new THREE.Mesh(
+        new THREE.PlaneGeometry(TANK.width - 0.06, TANK.height - 0.06),
+        new THREE.MeshStandardMaterial({
+          color: 0xcbe0ea,
+          roughness: 0.85,
+          metalness: 0.05,
+          transparent: true,
+          opacity: 0.42
+        })
+      );
+      backBackdrop.position.set(0, 0, -TANK.depth / 2 + 0.03);
+      tankGroup.add(backBackdrop);
+
+      // 유리 수조 외벽 (림리스 ADA 스타일)
+      const glassGeo = new THREE.BoxGeometry(TANK.width, TANK.height, TANK.depth);
+      const glassEdges = new THREE.EdgesGeometry(glassGeo);
+      const edgeLine = new THREE.LineSegments(
+        glassEdges,
+        new THREE.LineBasicMaterial({ color: 0x9ad9f5, transparent: true, opacity: 0.35 })
+      );
+      tankGroup.add(edgeLine);
+
+      // 좌/우/전면 유리 반사감
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdff6ff,
+        transparent: true,
+        opacity: 0.1,
+        roughness: 0.05,
+        transmission: 0.85,
+        ior: 1.5,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const frontGlass = new THREE.Mesh(new THREE.PlaneGeometry(TANK.width, TANK.height), glassMat);
+      frontGlass.position.z = TANK.depth / 2;
+      tankGroup.add(frontGlass);
+
+      const sideGlassGeo = new THREE.PlaneGeometry(TANK.depth, TANK.height);
+      const leftGlass = new THREE.Mesh(sideGlassGeo, glassMat);
+      leftGlass.rotation.y = Math.PI / 2;
+      leftGlass.position.x = -TANK.width / 2;
+      tankGroup.add(leftGlass);
+
+      const rightGlass = new THREE.Mesh(sideGlassGeo, glassMat);
+      rightGlass.rotation.y = Math.PI / 2;
+      rightGlass.position.x = TANK.width / 2;
+      tankGroup.add(rightGlass);
+
+      // 수조 받침대
+      const cabinet = new THREE.Mesh(
+        new THREE.BoxGeometry(TANK.width + 0.25, 1.4, TANK.depth + 0.25),
+        new THREE.MeshStandardMaterial({ color: 0x151a1f, roughness: 0.7 })
+      );
+      cabinet.position.y = -TANK.height / 2 - 0.71;
+      tankGroup.add(cabinet);
+
+      // 바닥 소일 지형 (언덕 굴곡 적용)
+      const subGeo = new THREE.BoxGeometry(TANK.width - 0.12, 1.25, TANK.depth - 0.12, 48, 4, 28);
+      const pos = subGeo.attributes.position;
+      const colors = [];
+      const cSoil = new THREE.Color(0x27211d);
+      const cSand = new THREE.Color(0xc59a66);
+      const cDeep = new THREE.Color(0x16120f);
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+
+        // 상단 표면 지형 높이 변화 (좌측 유목 언덕 & 우측 바위 언덕, 뒤쪽이 높고 앞쪽이 낮음)
+        if (y > 0) {
+          const backSlope = (-z / (TANK.depth * 0.5)) * 0.42;
+          const leftMound = Math.exp(-Math.pow((x + 3.4) / 2.8, 2) - Math.pow((z + 0.4) / 2.4, 2)) * 0.65;
+          const rightMound = Math.exp(-Math.pow((x - 3.0) / 2.9, 2) - Math.pow((z + 0.3) / 2.5, 2)) * 0.52;
+          const microBump = Math.sin(x * 2.3) * Math.cos(z * 2.7) * 0.06;
+          pos.setY(i, y + backSlope + leftMound + rightMound + microBump);
+        }
+
+        // 사진처럼 전면 좌측(-6.5 ~ -1.8, 앞쪽 z > 0.6)에 밝은 모래층 배치
+        const sandMask = THREE.MathUtils.smoothstep(-x, 1.3, 3.2) * THREE.MathUtils.smoothstep(z, -0.3, 1.6);
+        const col = cSoil.clone().lerp(cSand, sandMask);
+        if (y < 0) col.lerp(cDeep, 0.55);
+        colors.push(col.r, col.g, col.b);
+      }
+      subGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      subGeo.computeVertexNormals();
+
+      const subMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        map: soilTex,
+        roughness: 0.94,
+        metalness: 0.02
+      });
+      const substrate = new THREE.Mesh(subGeo, subMat);
+      substrate.position.y = -TANK.height / 2 + 0.64;
+      substrate.receiveShadow = true;
+      tankGroup.add(substrate);
+
+      scene.add(tankGroup);
+    }
+
+    buildAquariumStructure();
+
+    // 물 표면 물결 메쉬
+    const causticTex = createCausticTexture();
+    causticTex.repeat.set(3, 2);
+    const waterSurfaceGeo = new THREE.PlaneGeometry(TANK.width - 0.1, TANK.depth - 0.1, 48, 28);
+    const waterSurfaceMat = new THREE.MeshPhysicalMaterial({
+      color: 0x9ee6ff,
+      transparent: true,
+      opacity: 0.32,
+      roughness: 0.08,
+      metalness: 0.1,
+      transmission: 0.7,
+      map: causticTex,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const waterSurface = new THREE.Mesh(waterSurfaceGeo, waterSurfaceMat);
+    waterSurface.rotation.x = -Math.PI / 2;
+    waterSurface.position.y = TANK.waterTop;
+    scene.add(waterSurface);
+
+    // =========================================================================
+    // 6. 수중 흔들림(Sway) 셰이더 머티리얼 헬퍼
+    // =========================================================================
+    const swayUniforms = { uTime: { value: 0 } };
+
+    function applyUnderwaterSway(material, amplitude = 0.12, frequency = 1.6, baseHeight = -2.8) {
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = swayUniforms.uTime;
+        shader.vertexShader = `
+          uniform float uTime;
+          ${shader.vertexShader}
+        `.replace(
+          '#include <begin_vertex>',
+          `
+          #include <begin_vertex>
+          vec4 wp = modelMatrix * vec4(transformed, 1.0);
+          float hFactor = clamp((wp.y - (${baseHeight.toFixed(2)})) * 0.45, 0.0, 1.8);
+          float wave1 = sin(uTime * ${frequency.toFixed(2)} + wp.x * 1.3 + wp.z * 1.1) * ${amplitude.toFixed(3)};
+          float wave2 = cos(uTime * ${(frequency * 0.75).toFixed(2)} + wp.z * 1.7) * ${(amplitude * 0.55).toFixed(3)};
+          transformed.x += (wave1 + wave2) * hFactor;
+          transformed.z += (wave2 * 0.8) * hFactor;
+          `
+        );
+      };
+      return material;
+    }
+
+    // =========================================================================
+    // 7. 바위(청룡석/층암), 유목, 노란 오리 피규어 구현 (첨부 사진 구도 반영)
+    // =========================================================================
+    function createJaggedRock(rx, ry, rz, detail = 1, flatRatio = 1.0) {
+      const geo = new THREE.DodecahedronGeometry(1, detail);
+      const pos = geo.attributes.position;
+      const seed = Math.random() * 100;
+      for (let i = 0; i < pos.count; i++) {
+        let vx = pos.getX(i);
+        let vy = pos.getY(i);
+        let vz = pos.getZ(i);
+        // 층암 결 느낌 변형
+        const strata = Math.sin(vy * 7.0 + seed) * 0.14;
+        const n = Math.sin(vx * 3.7 + seed) * Math.cos(vz * 4.1 + seed) * 0.22;
+        vx = vx * rx * (1 + n + strata);
+        vy = vy * ry * flatRatio * (1 + n * 0.7);
+        vz = vz * rz * (1 + n - strata * 0.5);
+        pos.setXYZ(i, vx, vy, vz);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const rockMat = new THREE.MeshStandardMaterial({
+      color: 0x6f7764,
+      map: rockTex,
+      roughness: 0.88,
+      metalness: 0.05,
+      flatShading: true
+    });
+
+    const mossyRockMat = new THREE.MeshStandardMaterial({
+      color: 0x5c7349,
+      map: rockTex,
+      roughness: 0.92,
+      flatShading: true
+    });
+
+    // --- (A) 우측/중앙 층암 바위 절벽 (사진 속 왼쪽으로 뾰족하게 돌출된 계단형 바위) ---
+    const rockGroup = new THREE.Group();
+
+    const rightSlateConfigs = [
+      // 하단 기반암
+      { pos: [3.1, -2.35, 0.2], scale: [1.85, 0.55, 1.35], rot: [0.05, -0.2, 0.12], mossy: false },
+      { pos: [2.4, -2.1, 0.45], scale: [1.55, 0.45, 1.15], rot: [0.04, 0.15, 0.18], mossy: true },
+      // 중단 겹겹이 쌓인 판석
+      { pos: [2.65, -1.65, 0.25], scale: [1.6, 0.38, 1.1], rot: [0.06, -0.1, 0.16], mossy: false },
+      { pos: [2.1, -1.25, 0.28], scale: [1.45, 0.34, 0.95], rot: [0.04, 0.08, 0.2], mossy: true },
+      // 상단 좌측으로 길게 뻗은 절벽 리지 (노란 오리가 앉아 있는 바위!)
+      { pos: [1.45, -0.82, 0.32], scale: [1.3, 0.26, 0.72], rot: [0.02, 0.12, 0.22], mossy: true },
+      { pos: [2.9, -1.2, -0.35], scale: [1.3, 0.45, 1.0], rot: [-0.1, -0.3, 0.1], mossy: false },
+      // 중앙 세로형 암석들 (협곡 연출)
+      { pos: [-0.15, -1.85, -0.4], scale: [0.55, 0.95, 0.65], rot: [0.15, 0.2, 0.38], mossy: true },
+      { pos: [0.45, -1.95, -0.2], scale: [0.48, 0.85, 0.55], rot: [0.1, -0.15, 0.42], mossy: false },
+      { pos: [-0.35, -2.45, 1.05], scale: [0.55, 0.42, 0.52], rot: [0.2, 0.5, 0.1], mossy: false }
+    ];
+
+    // 좌측 이끼 낀 바위 군락 (유목 아래 받침 바위들)
+    const leftBoulderConfigs = [
+      { pos: [-3.3, -2.05, 0.5], scale: [1.45, 0.78, 1.15], rot: [0.1, 0.3, -0.15], mossy: true },
+      { pos: [-2.1, -2.2, 0.75], scale: [1.05, 0.68, 0.95], rot: [0.15, -0.25, -0.22], mossy: true },
+      { pos: [-2.7, -1.45, -0.45], scale: [1.35, 1.05, 1.05], rot: [-0.1, 0.2, -0.12], mossy: false },
+      { pos: [-4.2, -2.25, 0.8], scale: [0.95, 0.6, 0.85], rot: [0.05, 0.6, 0.1], mossy: true }
+    ];
+
+    [...rightSlateConfigs, ...leftBoulderConfigs].forEach((cfg) => {
+      const mesh = new THREE.Mesh(
+        createJaggedRock(cfg.scale[0], cfg.scale[1], cfg.scale[2], 1, 1.0),
+        cfg.mossy ? mossyRockMat : rockMat
+      );
+      mesh.position.set(...cfg.pos);
+      mesh.rotation.set(...cfg.rot);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      rockGroup.add(mesh);
+    });
+
+    scene.add(rockGroup);
+    registerInteractable(rockGroup, 'rock');
+
+    // --- (B) 사진 속 바위 절벽 끝에 앉아 있는 귀여운 노란 오리 오브제 ---
+    function createTinyYellowDuck() {
+      const duck = new THREE.Group();
+      const yellowMat = new THREE.MeshStandardMaterial({ color: 0xffd426, roughness: 0.35, metalness: 0.05 });
+      const beakMat = new THREE.MeshStandardMaterial({ color: 0xff7b1c, roughness: 0.4 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.2 });
+
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 14), yellowMat);
+      body.scale.set(1.0, 0.86, 1.18);
+      duck.add(body);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 14), yellowMat);
+      head.position.set(0, 0.14, 0.05);
+      duck.add(head);
+
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.09, 10), beakMat);
+      beak.rotation.x = Math.PI * 0.52;
+      beak.position.set(0, 0.13, 0.16);
+      duck.add(beak);
+
+      [-0.048, 0.048].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), eyeMat);
+        eye.position.set(ex, 0.16, 0.135);
+        duck.add(eye);
+      });
+
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.1, 8), yellowMat);
+      tail.rotation.x = -Math.PI * 0.32;
+      tail.position.set(0, 0.05, -0.14);
+      duck.add(tail);
+
+      // 돌출된 판석 끝자락에 배치
+      duck.position.set(0.72, -0.45, 0.38);
+      duck.rotation.y = -0.18;
+      duck.traverse((c) => {
+        if (c.isMesh) c.castShadow = true;
+      });
+      return duck;
+    }
+
+    const yellowDuck = createTinyYellowDuck();
+    scene.add(yellowDuck);
+    registerInteractable(yellowDuck, 'duck');
+
+    // --- (C) 좌측 대형 가지 유목 (사진처럼 위쪽과 오른쪽으로 잔가지가 뻗은 나무 형상) ---
+    function createBranchMesh(points, radiusStart, radiusEnd, material) {
+      const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+      const tubularSegments = 20;
+      const radialSegments = 8;
+      const geo = new THREE.TubeGeometry(curve, tubularSegments, 1, radialSegments, false);
+      const pos = geo.attributes.position;
+
+      for (let i = 0; i <= tubularSegments; i++) {
+        const t = i / tubularSegments;
+        const r = THREE.MathUtils.lerp(radiusStart, radiusEnd, Math.pow(t, 0.82));
+        const center = curve.getPointAt(t);
+        for (let j = 0; j <= radialSegments; j++) {
+          const idx = i * (radialSegments + 1) + j;
+          if (idx < pos.count) {
+            const vx = pos.getX(idx) - center.x;
+            const vy = pos.getY(idx) - center.y;
+            const vz = pos.getZ(idx) - center.z;
+            const gnarl = 1 + Math.sin(t * 14 + j * 2.1) * 0.12;
+            pos.setXYZ(idx, center.x + vx * r * gnarl, center.y + vy * r * gnarl, center.z + vz * r * gnarl);
+          }
+        }
+      }
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    const driftwoodGroup = new THREE.Group();
+    const woodMat = new THREE.MeshStandardMaterial({
+      color: 0x694c35,
+      map: woodTex,
+      roughness: 0.87,
+      metalness: 0.04
+    });
+
+    const branchesData = [
+      // 메인 줄기 (바위 위에서 솟아오름)
+      { pts: [[-3.1, -1.7, -0.3], [-2.95, -0.4, -0.25], [-2.7, 0.95, -0.2], [-2.3, 2.05, -0.15]], r0: 0.34, r1: 0.13 },
+      // 우측 상단으로 길게 뻗는 가지들 (첨부 이미지 상단의 인상적인 가지 실루엣)
+      { pts: [[-2.65, 1.15, -0.2], [-1.7, 1.85, -0.1], [-0.6, 2.45, 0.0], [0.45, 2.85, 0.05]], r0: 0.14, r1: 0.025 },
+      { pts: [[-1.6, 1.9, -0.1], [-0.7, 2.1, 0.25], [0.2, 2.25, 0.4]], r0: 0.075, r1: 0.018 },
+      { pts: [[-2.4, 1.75, -0.16], [-1.5, 2.55, -0.3], [-0.5, 3.05, -0.35]], r0: 0.11, r1: 0.02 },
+      { pts: [[-2.35, 1.95, -0.15], [-2.6, 2.75, 0.1], [-3.1, 3.2, 0.25]], r0: 0.095, r1: 0.02 },
+      // 좌측으로 퍼지는 가지
+      { pts: [[-2.85, 0.85, -0.22], [-3.7, 1.55, 0.05], [-4.65, 2.05, 0.2]], r0: 0.11, r1: 0.022 },
+      // 하단 아치형 뿌리 가지들 (중앙 협곡 쪽으로 휘어 내려감)
+      { pts: [[-2.75, 0.2, -0.1], [-1.75, 0.35, 0.15], [-0.95, -0.15, 0.35], [-0.45, -0.85, 0.45]], r0: 0.12, r1: 0.025 },
+      { pts: [[-1.65, 0.32, 0.16], [-1.1, 0.55, -0.2], [-0.4, 0.35, -0.35]], r0: 0.07, r1: 0.018 },
+      { pts: [[-3.1, -0.3, 0.0], [-3.9, -0.8, 0.55], [-4.35, -1.55, 0.85]], r0: 0.13, r1: 0.03 },
+      { pts: [[-2.8, -0.5, 0.1], [-2.25, -1.1, 0.65], [-1.85, -1.85, 0.9]], r0: 0.12, r1: 0.028 }
+    ];
+
+    branchesData.forEach((b) => {
+      driftwoodGroup.add(createBranchMesh(b.pts, b.r0, b.r1, woodMat));
+    });
+
+    scene.add(driftwoodGroup);
+    registerInteractable(driftwoodGroup, 'driftwood');
+
+    // =========================================================================
+    // 8. 수초(초록 수초, 유목 모스, 우측 붉은 수초, 전경 잔디) 생성 & 자연스러운 흔들림
+    // =========================================================================
+    const greenPlantsGroup = new THREE.Group();
+    const redPlantsGroup = new THREE.Group();
+
+    const mossMat = applyUnderwaterSway(
+      new THREE.MeshStandardMaterial({ color: 0x5d9636, roughness: 0.85, flatShading: true }),
+      0.06,
+      1.8,
+      -1.2
+    );
+
+    const lushGreenMat = applyUnderwaterSway(
+      new THREE.MeshStandardMaterial({ color: 0x67ba38, roughness: 0.68, side: THREE.DoubleSide }),
+      0.13,
+      1.65,
+      -2.8
+    );
+
+    const brightStemMat = applyUnderwaterSway(
+      new THREE.MeshStandardMaterial({ color: 0x7cd444, roughness: 0.62, side: THREE.DoubleSide }),
+      0.16,
+      1.55,
+      -2.8
+    );
+
+    const grassMat = applyUnderwaterSway(
+      new THREE.MeshStandardMaterial({ color: 0x6ac438, roughness: 0.72, side: THREE.DoubleSide }),
+      0.075,
+      2.1,
+      -2.9
+    );
+
+    const redLeafMat = applyUnderwaterSway(
+      new THREE.MeshStandardMaterial({ color: 0xa8243d, roughness: 0.58, side: THREE.DoubleSide }),
+      0.13,
+      1.5,
+      -2.7
+    );
+
+    const crimsonTipMat = applyUnderwaterSway(
+      new THREE.MeshStandardMaterial({ color: 0xd13854, roughness: 0.52, side: THREE.DoubleSide }),
+      0.15,
+      1.5,
+      -2.7
+    );
+
+    // (1) 유목 몸통에 풍성하게 활착된 초록 모스(이끼) 뭉치 (사진 좌상단 포인트)
+    function addMossCluster(cx, cy, cz, rx, ry, rz, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const puff = new THREE.Mesh(createJaggedRock(0.26, 0.2, 0.24, 1), mossMat);
+        const a1 = Math.random() * Math.PI * 2;
+        const a2 = (Math.random() - 0.5) * Math.PI;
+        const r = Math.pow(Math.random(), 0.6);
+        puff.position.set(
+          cx + Math.cos(a1) * Math.cos(a2) * rx * r,
+          cy + Math.sin(a2) * ry * r,
+          cz + Math.sin(a1) * Math.cos(a2) * rz * r
+        );
+        puff.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+        puff.castShadow = true;
+        greenPlantsGroup.add(puff);
+      }
+    }
+
+    // 유목 중앙 활착 모스
+    addMossCluster(-2.85, 0.25, -0.05, 1.05, 0.85, 0.78, 34);
+    // 바위 틈새 이끼들
+    addMossCluster(-3.1, -1.5, 0.6, 0.9, 0.35, 0.6, 14);
+    addMossCluster(2.1, -0.95, 0.3, 0.65, 0.22, 0.4, 10);
+
+    // (2) 잎이 달린 줄기형 유경수초 생성 함수 (배경 수초 & 좌측 덤불 & 우측 붉은 수초)
+    const sharedLeafGeo = (() => {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.quadraticCurveTo(0.08, 0.12, 0.0, 0.28);
+      shape.quadraticCurveTo(-0.08, 0.12, 0, 0);
+      const geo = new THREE.ShapeGeometry(shape, 5);
+      geo.rotateX(Math.PI * 0.34);
+      return geo;
+    })();
+
+    function createLeafyStemPlant(x, y, z, height, leafPairs, stemColorMat, topLeafMat, leafScale = 1.0) {
+      const plant = new THREE.Group();
+      const stemGeo = new THREE.CylinderGeometry(0.016, 0.026, height, 5, 6);
+      stemGeo.translate(0, height / 2, 0);
+      const stem = new THREE.Mesh(stemGeo, stemColorMat);
+      plant.add(stem);
+
+      for (let i = 1; i <= leafPairs; i++) {
+        const t = i / leafPairs;
+        const ly = t * height * 0.96;
+        const leavesInWhorl = 3;
+        for (let w = 0; w < leavesInWhorl; w++) {
+          const leaf = new THREE.Mesh(sharedLeafGeo, t > 0.62 ? topLeafMat : stemColorMat);
+          const s = leafScale * (0.75 + Math.sin(t * Math.PI) * 0.55);
+          leaf.scale.set(s, s, s);
+          leaf.position.y = ly;
+          leaf.rotation.y = (w * Math.PI * 2) / leavesInWhorl + i * 0.75;
+          leaf.castShadow = true;
+          plant.add(leaf);
+        }
+      }
+
+      plant.position.set(x, y, z);
+      plant.rotation.z = (Math.random() - 0.5) * 0.18;
+      plant.rotation.x = (Math.random() - 0.5) * 0.18;
+      return plant;
+    }
+
+    // 좌측 풍성한 밝은 연두색 수초 군락 (사진 좌측 끝 덤불)
+    for (let i = 0; i < 42; i++) {
+      const px = -6.5 + Math.random() * 2.5;
+      const pz = -1.6 + Math.random() * 3.2;
+      const h = 1.2 + Math.random() * 1.7 + (pz < 0 ? 0.6 : 0);
+      greenPlantsGroup.add(createLeafyStemPlant(px, -2.55, pz, h, 8, lushGreenMat, brightStemMat, 1.15));
+    }
+
+    // 중앙 및 우중단 뒤쪽 배경 연두색 수초 숲
+    for (let i = 0; i < 46; i++) {
+      const px = -1.6 + Math.random() * 5.8;
+      const pz = -2.9 + Math.random() * 1.9;
+      const h = 1.7 + Math.random() * 2.2;
+      greenPlantsGroup.add(createLeafyStemPlant(px, -2.5, pz, h, 10, lushGreenMat, brightStemMat, 1.25));
+    }
+
+    // 우측 화려한 붉은 수초 군락 (첨부 사진 우측의 루드위지아 / 로탈라 레드 부시!)
+    for (let i = 0; i < 48; i++) {
+      const px = 3.6 + Math.random() * 3.1;
+      const pz = -1.7 + Math.random() * 3.3;
+      const distFactor = (px - 3.5) / 3.2;
+      const h = 1.15 + distFactor * 1.35 + Math.random() * 0.95;
+      redPlantsGroup.add(createLeafyStemPlant(px, -2.55, pz, h, 9, redLeafMat, crimsonTipMat, 1.3));
+    }
+
+    // (3) 전경 헤어글래스(초록 잔디 다발) — 소일과 바위 주변에 식재
+    const bladeGeo = new THREE.ConeGeometry(0.028, 0.52, 3);
+    bladeGeo.translate(0, 0.26, 0);
+
+    function addGrassTuft(tx, ty, tz, blades = 9, scaleH = 1.0) {
+      const tuft = new THREE.Group();
+      for (let i = 0; i < blades; i++) {
+        const b = new THREE.Mesh(bladeGeo, grassMat);
+        b.scale.set(1, (0.65 + Math.random() * 0.65) * scaleH, 1);
+        b.rotation.z = (Math.random() - 0.5) * 0.7;
+        b.rotation.x = (Math.random() - 0.5) * 0.7;
+        b.rotation.y = Math.random() * Math.PI;
+        tuft.add(b);
+      }
+      tuft.position.set(tx, ty, tz);
+      greenPlantsGroup.add(tuft);
+    }
+
+    for (let i = 0; i < 85; i++) {
+      const gx = -6.4 + Math.random() * 12.8;
+      const gz = 0.2 + Math.random() * 2.7;
+      // 좌측 앞 모래 해변 구간은 모래가 보이도록 잔디 밀도 낮춤 (사진 디테일 재현)
+      if (gx < -2.3 && gx > -5.6 && gz > 1.35 && Math.random() > 0.2) continue;
+      addGrassTuft(gx, -2.72, gz, 7 + Math.floor(Math.random() * 5), 0.75 + Math.random() * 0.55);
+    }
+
+    scene.add(greenPlantsGroup);
+    scene.add(redPlantsGroup);
+    registerInteractable(greenPlantsGroup, 'greenPlant');
+    registerInteractable(redPlantsGroup, 'redPlant');
+
+    // =========================================================================
+    // 9. 물고기 4종 구현 (크림슨 베타, 네온 테트라, 골든 구피, 코리도라스)
+    //    자유 유영 AI 및 지느러미·꼬리 자연스러운 파동 움직임
+    // =========================================================================
+    const fishes = [];
+
+    // --- 물고기 생성 팩토리 ---
+    function createFishEntity(species) {
+      const root = new THREE.Group();
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      let tailPivot, dorsalFin, analFin, leftPec, rightPec;
+
+      if (species === 'betta') {
+        // 1) 첨부 이미지 우상단의 화려한 진홍빛 베타(Betta splendens)
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: 0xb81428,
+          roughness: 0.35,
+          metalness: 0.15
+        });
+        const finMat = new THREE.MeshStandardMaterial({
+          color: 0xe31c38,
+          emissive: 0x3b040c,
+          roughness: 0.38,
+          transparent: true,
+          opacity: 0.9,
+          side: THREE.DoubleSide
+        });
+
+        const bodyGeo = new THREE.SphereGeometry(0.28, 20, 14);
+        bodyGeo.scale(1.85, 0.78, 0.55);
+        const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+        bodyMesh.castShadow = true;
+        bodyPivot.add(bodyMesh);
+
+        // 눈
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.1 });
+        [-0.12, 0.12].forEach((ez) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), eyeMat);
+          eye.position.set(0.38, 0.04, ez);
+          bodyPivot.add(eye);
+        });
+
+        // 크고 우아한 베일 꼬리지느러미 (다중 관절처럼 웨이브 변형 가능한 세분화 평면)
+        tailPivot = new THREE.Group();
+        tailPivot.position.set(-0.44, 0, 0);
+        const veilShape = new THREE.Shape();
+        veilShape.moveTo(0, 0.05);
+        veilShape.quadraticCurveTo(-0.45, 0.58, -0.92, 0.32);
+        veilShape.quadraticCurveTo(-1.05, -0.05, -0.82, -0.48);
+        veilShape.quadraticCurveTo(-0.38, -0.52, 0, -0.06);
+        const tailGeo = new THREE.ShapeGeometry(veilShape, 14);
+        const tailMesh = new THREE.Mesh(tailGeo, finMat);
+        tailMesh.castShadow = true;
+        tailPivot.add(tailMesh);
+        bodyPivot.add(tailPivot);
+
+        // 등지느러미
+        const dorsalShape = new THREE.Shape();
+        dorsalShape.moveTo(0.1, 0.16);
+        dorsalShape.quadraticCurveTo(-0.22, 0.62, -0.62, 0.42);
+        dorsalShape.lineTo(-0.42, 0.12);
+        dorsalFin = new THREE.Mesh(new THREE.ShapeGeometry(dorsalShape, 10), finMat);
+        bodyPivot.add(dorsalFin);
+
+        // 배지느러미(아날 핀)
+        const analShape = new THREE.Shape();
+        analShape.moveTo(0.08, -0.15);
+        analShape.quadraticCurveTo(-0.2, -0.6, -0.58, -0.44);
+        analShape.lineTo(-0.4, -0.1);
+        analFin = new THREE.Mesh(new THREE.ShapeGeometry(analShape, 10), finMat);
+        bodyPivot.add(analFin);
+
+        // 가슴지느러미
+        const pecGeo = new THREE.PlaneGeometry(0.24, 0.18);
+        pecGeo.translate(-0.1, -0.04, 0);
+        leftPec = new THREE.Mesh(pecGeo, finMat);
+        leftPec.position.set(0.16, -0.06, 0.14);
+        leftPec.rotation.y = 0.55;
+        bodyPivot.add(leftPec);
+
+        rightPec = new THREE.Mesh(pecGeo, finMat);
+        rightPec.position.set(0.16, -0.06, -0.14);
+        rightPec.rotation.y = -0.55;
+        bodyPivot.add(rightPec);
+
+        registerInteractable(root, 'betta');
+      } else if (species === 'tetra') {
+        // 2) 네온 테트라 (메탈릭 블루 라인 + 레드 하단)
+        const upperMat = new THREE.MeshStandardMaterial({
+          color: 0x00d0ff,
+          emissive: 0x004877,
+          roughness: 0.2,
+          metalness: 0.7
+        });
+        const lowerMat = new THREE.MeshStandardMaterial({
+          color: 0xff2a3c,
+          roughness: 0.35,
+          metalness: 0.2
+        });
+        const finMat = new THREE.MeshStandardMaterial({
+          color: 0xdff6ff,
+          transparent: true,
+          opacity: 0.55,
+          side: THREE.DoubleSide
+        });
+
+        const bodyTop = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), upperMat);
+        bodyTop.scale.set(2.2, 0.65, 0.5);
+        bodyTop.position.y = 0.02;
+        bodyPivot.add(bodyTop);
+
+        const bodyBot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), lowerMat);
+        bodyBot.scale.set(1.9, 0.55, 0.46);
+        bodyBot.position.set(-0.03, -0.025, 0);
+        bodyPivot.add(bodyBot);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        [-0.045, 0.045].forEach((ez) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), eyeMat);
+          eye.position.set(0.18, 0.02, ez);
+          bodyPivot.add(eye);
+        });
+
+        tailPivot = new THREE.Group();
+        tailPivot.position.set(-0.22, 0, 0);
+        const tShape = new THREE.Shape();
+        tShape.moveTo(0, 0);
+        tShape.lineTo(-0.16, 0.11);
+        tShape.lineTo(-0.1, 0);
+        tShape.lineTo(-0.16, -0.11);
+        tShape.closePath();
+        const tailMesh = new THREE.Mesh(new THREE.ShapeGeometry(tShape), finMat);
+        tailPivot.add(tailMesh);
+        bodyPivot.add(tailPivot);
+
+        dorsalFin = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.09), finMat);
+        dorsalFin.position.set(-0.03, 0.09, 0);
+        dorsalFin.rotation.z = 0.35;
+        bodyPivot.add(dorsalFin);
+
+        const pecGeo = new THREE.PlaneGeometry(0.09, 0.05);
+        leftPec = new THREE.Mesh(pecGeo, finMat);
+        leftPec.position.set(0.08, -0.03, 0.05);
+        leftPec.rotation.y = 0.5;
+        bodyPivot.add(leftPec);
+
+        rightPec = new THREE.Mesh(pecGeo, finMat);
+        rightPec.position.set(0.08, -0.03, -0.05);
+        rightPec.rotation.y = -0.5;
+        bodyPivot.add(rightPec);
+
+        registerInteractable(root, 'tetra');
+      } else if (species === 'guppy') {
+        // 3) 골든 선셋 구피 (황금빛 몸통 + 오렌지 팬 테일)
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: 0xffbe3b,
+          roughness: 0.28,
+          metalness: 0.35
+        });
+        const finMat = new THREE.MeshStandardMaterial({
+          color: 0xff6a1a,
+          emissive: 0x331000,
+          transparent: true,
+          opacity: 0.85,
+          side: THREE.DoubleSide
+        });
+
+        const bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), bodyMat);
+        bodyMesh.scale.set(2.05, 0.72, 0.55);
+        bodyMesh.castShadow = true;
+        bodyPivot.add(bodyMesh);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        [-0.06, 0.06].forEach((ez) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeMat);
+          eye.position.set(0.21, 0.025, ez);
+          bodyPivot.add(eye);
+        });
+
+        tailPivot = new THREE.Group();
+        tailPivot.position.set(-0.26, 0, 0);
+        const gTailShape = new THREE.Shape();
+        gTailShape.moveTo(0, 0.02);
+        gTailShape.quadraticCurveTo(-0.22, 0.24, -0.38, 0.16);
+        gTailShape.quadraticCurveTo(-0.34, 0, -0.38, -0.16);
+        gTailShape.quadraticCurveTo(-0.22, -0.24, 0, -0.02);
+        const tailMesh = new THREE.Mesh(new THREE.ShapeGeometry(gTailShape, 8), finMat);
+        tailPivot.add(tailMesh);
+        bodyPivot.add(tailPivot);
+
+        dorsalFin = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.13), finMat);
+        dorsalFin.position.set(-0.05, 0.12, 0);
+        dorsalFin.rotation.z = 0.4;
+        bodyPivot.add(dorsalFin);
+
+        const pecGeo = new THREE.PlaneGeometry(0.11, 0.07);
+        leftPec = new THREE.Mesh(pecGeo, finMat);
+        leftPec.position.set(0.1, -0.03, 0.07);
+        leftPec.rotation.y = 0.5;
+        bodyPivot.add(leftPec);
+
+        rightPec = new THREE.Mesh(pecGeo, finMat);
+        rightPec.position.set(0.1, -0.03, -0.07);
+        rightPec.rotation.y = -0.5;
+        bodyPivot.add(rightPec);
+
+        registerInteractable(root, 'guppy');
+      } else if (species === 'cory') {
+        // 4) 바닥층을 유영하는 귀여운 판다 코리도라스
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe6d3b8, roughness: 0.55 });
+        const patchMat = new THREE.MeshStandardMaterial({ color: 0x222021, roughness: 0.6 });
+        const finMat = new THREE.MeshStandardMaterial({
+          color: 0xd8c4a8,
+          transparent: true,
+          opacity: 0.8,
+          side: THREE.DoubleSide
+        });
+
+        const bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), bodyMat);
+        bodyMesh.scale.set(1.85, 0.85, 0.75);
+        bodyMesh.castShadow = true;
+        bodyPivot.add(bodyMesh);
+
+        // 눈 주변 판다 밴드
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.22), patchMat);
+        band.position.set(0.16, 0.02, 0);
+        bodyPivot.add(band);
+
+        tailPivot = new THREE.Group();
+        tailPivot.position.set(-0.25, 0, 0);
+        const cTail = new THREE.Shape();
+        cTail.moveTo(0, 0);
+        cTail.lineTo(-0.18, 0.13);
+        cTail.lineTo(-0.12, 0);
+        cTail.lineTo(-0.18, -0.11);
+        const tailMesh = new THREE.Mesh(new THREE.ShapeGeometry(cTail), finMat);
+        tailPivot.add(tailMesh);
+        bodyPivot.add(tailPivot);
+
+        const dTri = new THREE.Shape();
+        dTri.moveTo(0.06, 0.11);
+        dTri.lineTo(-0.08, 0.28);
+        dTri.lineTo(-0.12, 0.1);
+        dorsalFin = new THREE.Mesh(new THREE.ShapeGeometry(dTri), patchMat);
+        bodyPivot.add(dorsalFin);
+
+        const pecGeo = new THREE.PlaneGeometry(0.13, 0.08);
+        leftPec = new THREE.Mesh(pecGeo, finMat);
+        leftPec.position.set(0.08, -0.07, 0.1);
+        leftPec.rotation.set(0.5, 0.4, 0);
+        bodyPivot.add(leftPec);
+
+        rightPec = new THREE.Mesh(pecGeo, finMat);
+        rightPec.position.set(0.08, -0.07, -0.1);
+        rightPec.rotation.set(-0.5, -0.4, 0);
+        bodyPivot.add(rightPec);
+
+        registerInteractable(root, 'cory');
+      }
+
+      // 기본 모델은 +X 방향이 머리이므로, LookAt(+Z 전방) 정렬을 위해 bodyPivot을 -PI/2 회전
+      bodyPivot.rotation.y = -Math.PI / 2;
+
+      return {
+        root,
+        bodyPivot,
+        tailPivot,
+        dorsalFin,
+        analFin,
+        leftPec,
+        rightPec,
+        species
+      };
+    }
+
+    // --- 물고기 스폰 및 유영 파라미터 구성 ---
+    function spawnFish(species, startPos, speedRange, yRange) {
+      const f = createFishEntity(species);
+      f.root.position.set(...startPos);
+      scene.add(f.root);
+
+      const target = new THREE.Vector3(
+        (Math.random() - 0.5) * 10.5,
+        THREE.MathUtils.lerp(yRange[0], yRange[1], Math.random()),
+        (Math.random() - 0.5) * 4.8
+      );
+
+      fishes.push({
+        ...f,
+        velocity: new THREE.Vector3((Math.random() - 0.5) * 0.5, 0, (Math.random() - 0.5) * 0.5),
+        target,
+        baseSpeed: THREE.MathUtils.lerp(speedRange[0], speedRange[1], Math.random()),
+        yMin: yRange[0],
+        yMax: yRange[1],
+        phase: Math.random() * Math.PI * 2,
+        retargetTimer: 1 + Math.random() * 4
+      });
+    }
+
+    // 1. 사진 우상단의 주인공 크림슨 베타
+    spawnFish('betta', [3.6, 2.15, 0.8], [0.65, 0.95], [0.4, 2.75]);
+
+    // 2. 네온 테트라 군영 (8마리)
+    for (let i = 0; i < 8; i++) {
+      spawnFish(
+        'tetra',
+        [-1.5 + (Math.random() - 0.5) * 3.5, 0.3 + (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 2.5],
+        [1.15, 1.65],
+        [-1.1, 2.3]
+      );
+    }
+
+    // 3. 골든 선셋 구피 (4마리)
+    for (let i = 0; i < 4; i++) {
+      spawnFish(
+        'guppy',
+        [1.5 + (Math.random() - 0.5) * 4, 1.1 + (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 3],
+        [0.9, 1.35],
+        [-0.6, 2.5]
+      );
+    }
+
+    // 4. 바닥층 판다 코리도라스 (3마리 - 전경 모래와 소일 근처 탐색)
+    for (let i = 0; i < 3; i++) {
+      spawnFish(
+        'cory',
+        [-3.5 + i * 2.5, -2.25, 1.6 + (Math.random() - 0.5) * 0.8],
+        [0.55, 0.85],
+        [-2.35, -1.65]
+      );
+    }
+
+    // 바위/유목 중심 충돌 회피 구체 영역
+    const obstacles = [
+      { center: new THREE.Vector3(-2.8, -0.7, -0.1), radius: 1.75 },
+      { center: new THREE.Vector3(2.4, -1.5, 0.25), radius: 1.85 }
+    ];
+
+    const schoolCenter = new THREE.Vector3(0, 0.8, 0.4);
+    let schoolTimer = 0;
+
+    function updateFishes(dt, elapsed) {
+      schoolTimer -= dt;
+      if (schoolTimer <= 0) {
+        schoolCenter.set(
+          (Math.random() - 0.5) * 9.5,
+          -0.4 + Math.random() * 2.5,
+          (Math.random() - 0.5) * 4.2
+        );
+        schoolTimer = 4.5 + Math.random() * 3.5;
+      }
+
+      const forwardDummy = new THREE.Vector3();
+
+      fishes.forEach((f, idx) => {
+        f.retargetTimer -= dt;
+        const pos = f.root.position;
+
+        if (f.retargetTimer <= 0 || pos.distanceTo(f.target) < 0.85) {
+          if (f.species === 'tetra') {
+            // 테트라는 군영 중심 주변으로 유영
+            f.target.set(
+              THREE.MathUtils.clamp(schoolCenter.x + (Math.random() - 0.5) * 3.2, -5.8, 5.8),
+              THREE.MathUtils.clamp(schoolCenter.y + (Math.random() - 0.5) * 1.3, f.yMin, f.yMax),
+              THREE.MathUtils.clamp(schoolCenter.z + (Math.random() - 0.5) * 2.2, -2.5, 2.7)
+            );
+            f.retargetTimer = 1.8 + Math.random() * 2.4;
+          } else if (f.species === 'cory') {
+            // 코리도라스는 전경 바닥 위주로 아장아장 이동
+            f.target.set(
+              (Math.random() - 0.5) * 10.5,
+              THREE.MathUtils.lerp(f.yMin, f.yMax, Math.random()),
+              0.7 + Math.random() * 2.0
+            );
+            f.retargetTimer = 2.5 + Math.random() * 3.5;
+          } else {
+            f.target.set(
+              (Math.random() - 0.5) * 11.2,
+              THREE.MathUtils.lerp(f.yMin, f.yMax, Math.random()),
+              (Math.random() - 0.5) * 5.0
+            );
+            f.retargetTimer = 2.8 + Math.random() * 4.0;
+          }
+        }
+
+        // 목표 지점 조향력
+        const desired = f.target.clone().sub(pos);
+        const dist = desired.length();
+        if (dist > 0.001) desired.normalize();
+
+        // 암석/유목 장애물 부드러운 회피
+        obstacles.forEach((obs) => {
+          const diff = pos.clone().sub(obs.center);
+          const d = diff.length();
+          if (d < obs.radius && d > 0.01) {
+            desired.add(diff.normalize().multiplyScalar((obs.radius - d) * 1.9));
+          }
+        });
+
+        // 수조 유리벽 경계 회피
+        if (pos.x > 5.9) desired.x -= 1.5;
+        if (pos.x < -5.9) desired.x += 1.5;
+        if (pos.z > 2.85) desired.z -= 1.5;
+        if (pos.z < -2.75) desired.z += 1.5;
+        if (pos.y > f.yMax) desired.y -= 1.2;
+        if (pos.y < f.yMin) desired.y += 1.2;
+
+        desired.normalize().multiplyScalar(f.baseSpeed);
+        const turnRate = f.species === 'betta' ? 1.7 : 2.6;
+        f.velocity.lerp(desired, Math.min(1, dt * turnRate));
+
+        pos.addScaledVector(f.velocity, dt);
+
+        // 진행 방향 바라보기
+        const speed = f.velocity.length();
+        if (speed > 0.04) {
+          forwardDummy.copy(pos).add(f.velocity);
+          f.root.lookAt(forwardDummy);
+        }
+
+        // 지느러미 및 꼬리 자연스러운 파동 애니메이션
+        const swimFreq = f.species === 'betta' ? 5.2 : f.species === 'tetra' ? 13.5 : 9.8;
+        const tailAmp = f.species === 'betta' ? 0.36 : 0.42;
+        const wave = Math.sin(elapsed * swimFreq + f.phase + idx);
+
+        if (f.tailPivot) {
+          f.tailPivot.rotation.y = wave * tailAmp * (0.55 + speed * 0.45);
+          if (f.species === 'betta') {
+            f.tailPivot.rotation.z = Math.cos(elapsed * swimFreq * 0.5 + f.phase) * 0.08;
+          }
+        }
+
+        // 몸통 미세 좌우 S자 유영 흔들림
+        f.bodyPivot.rotation.y = -Math.PI / 2 + wave * 0.075;
+
+        // 가슴지느러미 파닥임
+        const pecWave = Math.sin(elapsed * (swimFreq * 1.15) + f.phase);
+        if (f.leftPec) f.leftPec.rotation.y = 0.5 + pecWave * 0.32;
+        if (f.rightPec) f.rightPec.rotation.y = -0.5 - pecWave * 0.32;
+
+        // 등/배 지느러미 잔물결
+        if (f.dorsalFin) f.dorsalFin.rotation.x = wave * 0.14;
+        if (f.analFin) f.analFin.rotation.x = -wave * 0.16;
+      });
+    }
+
+    // =========================================================================
+    // 10. 공기 기포(Air Bubbles) 파티클 시스템
+    // =========================================================================
+    const MAX_BUBBLES = 130;
+    let activeBubbleCount = 85;
+
+    const bubbleGeo = new THREE.SphereGeometry(1, 10, 10);
+    const bubbleMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.48,
+      roughness: 0.05,
+      metalness: 0.1,
+      transmission: 0.85,
+      ior: 1.33
+    });
+
+    const bubbleInstanced = new THREE.InstancedMesh(bubbleGeo, bubbleMat, MAX_BUBBLES);
+    scene.add(bubbleInstanced);
+
+    // 기포 방출 지점들 (후면 에어스톤 + 수초 광합성 기포)
+    const bubbleEmitters = [
+      { x: 4.5, y: -2.4, z: -2.3, spread: 0.45 },
+      { x: -4.8, y: -2.3, z: -1.8, spread: 0.55 },
+      { x: -2.7, y: 0.2, z: -0.1, spread: 0.8 },
+      { x: 1.6, y: -2.1, z: -2.1, spread: 1.1 }
+    ];
+
+    const bubbleData = [];
+    const dummyObj = new THREE.Object3D();
+
+    function resetBubble(b, randomHeight = false) {
+      const em = bubbleEmitters[Math.floor(Math.random() * bubbleEmitters.length)];
+      b.x = em.x + (Math.random() - 0.5) * em.spread;
+      b.z = em.z + (Math.random() - 0.5) * em.spread;
+      b.y = randomHeight ? THREE.MathUtils.lerp(em.y, TANK.waterTop, Math.random()) : em.y;
+      b.size = 0.022 + Math.random() * 0.048;
+      b.speed = 0.65 + Math.random() * 1.05;
+      b.wobbleAmp = 0.08 + Math.random() * 0.14;
+      b.wobbleFreq = 2.2 + Math.random() * 2.8;
+      b.phase = Math.random() * Math.PI * 2;
+    }
+
+    for (let i = 0; i < MAX_BUBBLES; i++) {
+      const b = {};
+      resetBubble(b, true);
+      bubbleData.push(b);
+    }
+
+    function updateBubbles(dt, elapsed) {
+      for (let i = 0; i < MAX_BUBBLES; i++) {
+        const b = bubbleData[i];
+        if (i >= activeBubbleCount) {
+          dummyObj.scale.set(0, 0, 0);
+          dummyObj.updateMatrix();
+          bubbleInstanced.setMatrixAt(i, dummyObj.matrix);
+          continue;
+        }
+
+        b.y += b.speed * dt;
+        if (b.y >= TANK.waterTop - 0.05) {
+          resetBubble(b, false);
+        }
+
+        const wx = b.x + Math.sin(elapsed * b.wobbleFreq + b.phase) * b.wobbleAmp;
+        const wz = b.z + Math.cos(elapsed * b.wobbleFreq * 0.8 + b.phase) * b.wobbleAmp;
+        // 수면에 가까워질수록 약간 팽창
+        const grow = 1 + ((b.y + 2.8) / 6.5) * 0.25;
+
+        dummyObj.position.set(wx, b.y, wz);
+        dummyObj.scale.setScalar(b.size * grow);
+        dummyObj.updateMatrix();
+        bubbleInstanced.setMatrixAt(i, dummyObj.matrix);
+      }
+      bubbleInstanced.instanceMatrix.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 11. UI 조명 컨트롤 연동
+    // =========================================================================
+    const PRESETS = {
+      daylight: {
+        mainColor: '#fff9eb',
+        ambientColor: '#8bc8e8',
+        fogColor: '#132c38',
+        leftAccent: '#88ffaa',
+        rightAccent: '#ff8fa8',
+        intensity: 100,
+        ambient: 100
+      },
+      vivid: {
+        mainColor: '#ffe6fa',
+        ambientColor: '#9b95f5',
+        fogColor: '#181c36',
+        leftAccent: '#5effb8',
+        rightAccent: '#ff4f9a',
+        intensity: 125,
+        ambient: 105
+      },
+      sunset: {
+        mainColor: '#ffb26b',
+        ambientColor: '#c97a63',
+        fogColor: '#261818',
+        leftAccent: '#ffd166',
+        rightAccent: '#ff5e5b',
+        intensity: 110,
+        ambient: 85
+      },
+      moonlight: {
+        mainColor: '#6bb8ff',
+        ambientColor: '#2c5488',
+        fogColor: '#071320',
+        leftAccent: '#3488ff',
+        rightAccent: '#5f68ff',
+        intensity: 55,
+        ambient: 55
+      }
+    };
+
+    const intensitySlider = document.getElementById('lightIntensity');
+    const ambientSlider = document.getElementById('ambientIntensity');
+    const colorPicker = document.getElementById('lightColor');
+    const bubbleSlider = document.getElementById('bubbleRate');
+    const intensityVal = document.getElementById('intensityVal');
+    const ambientVal = document.getElementById('ambientVal');
+    const bubbleVal = document.getElementById('bubbleVal');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    function applyLightSettings() {
+      const mFactor = Number(intensitySlider.value) / 100;
+      const aFactor = Number(ambientSlider.value) / 100;
+
+      mainSpotLight.intensity = 2.25 * mFactor;
+      leftAccentLight.intensity = 0.8 * mFactor;
+      rightAccentLight.intensity = 0.9 * mFactor;
+
+      ambientLight.intensity = 0.95 * aFactor;
+      hemiLight.intensity = 0.85 * aFactor;
+
+      intensityVal.textContent = `${intensitySlider.value}%`;
+      ambientVal.textContent = `${ambientSlider.value}%`;
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const p = PRESETS[btn.dataset.preset];
+        mainSpotLight.color.set(p.mainColor);
+        ledGlowMat.color.set(p.mainColor);
+        ambientLight.color.set(p.ambientColor);
+        scene.fog.color.set(p.fogColor);
+        leftAccentLight.color.set(p.leftAccent);
+        rightAccentLight.color.set(p.rightAccent);
+
+        colorPicker.value = p.mainColor;
+        intensitySlider.value = p.intensity;
+        ambientSlider.value = p.ambient;
+        applyLightSettings();
+      });
+    });
+
+    intensitySlider.addEventListener('input', applyLightSettings);
+    ambientSlider.addEventListener('input', applyLightSettings);
+
+    colorPicker.addEventListener('input', (e) => {
+      mainSpotLight.color.set(e.target.value);
+      ledGlowMat.color.set(e.target.value);
+      presetBtns.forEach((b) => b.classList.remove('active'));
+    });
+
+    bubbleSlider.addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      activeBubbleCount = Math.round((v / 100) * MAX_BUBBLES);
+      bubbleVal.textContent = v < 35 ? '적음' : v < 75 ? '보통' : '풍부함';
+    });
+
+    const togglePanelBtn = document.getElementById('togglePanelBtn');
+    const panelBody = document.getElementById('panelBody');
+    togglePanelBtn.addEventListener('click', () => {
+      const collapsed = panelBody.classList.toggle('collapsed');
+      togglePanelBtn.textContent = collapsed ? '펼치기' : '접기';
+    });
+
+    // =========================================================================
+    // 12. 오브제 클릭 레이캐스팅 & 명언 카드 표시
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const quoteCard = document.getElementById('quoteCard');
+    const quoteCategoryEl = document.getElementById('quoteCategory');
+    const quoteTextEl = document.getElementById('quoteText');
+    const quoteAuthorEl = document.getElementById('quoteAuthor');
+    const quoteCloseBtn = document.getElementById('quoteCloseBtn');
+    const hoverTooltip = document.getElementById('hoverTooltip');
+
+    let quoteTimeout = null;
+
+    function showQuoteForCategory(catKey) {
+      const entry = QUOTES_DB[catKey];
+      if (!entry) return;
+
+      const idx = quoteIndices[catKey] ?? 0;
+      const q = entry.quotes[idx % entry.quotes.length];
+      quoteIndices[catKey] = idx + 1;
+
+      quoteCategoryEl.textContent = entry.label;
+      quoteTextEl.textContent = `"${q.text}"`;
+      quoteAuthorEl.textContent = `- ${q.author}`;
+
+      quoteCard.classList.add('visible');
+      if (quoteTimeout) clearTimeout(quoteTimeout);
+      quoteTimeout = setTimeout(() => {
+        quoteCard.classList.remove('visible');
+      }, 9500);
+    }
+
+    quoteCloseBtn.addEventListener('click', () => {
+      quoteCard.classList.remove('visible');
+      if (quoteTimeout) clearTimeout(quoteTimeout);
+    });
+
+    // 클릭 시점 회전 드래그와 구분하기 위한 포인터 좌표 기록
+    let downX = 0;
+    let downY = 0;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (moveDist > 6) return; // 카메라 회전 드래그이면 무시
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactables, false);
+
+      if (hits.length > 0) {
+        const cat = hits[0].object.userData.quoteCategory;
+        if (cat) {
+          showQuoteForCategory(cat);
+        }
+      }
+    });
+
+    // 마우스 오버 시 오브제 이름 툴팁 표시
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactables, false);
+
+      if (hits.length > 0) {
+        const cat = hits[0].object.userData.quoteCategory;
+        if (cat && QUOTES_DB[cat]) {
+          renderer.domElement.style.cursor = 'pointer';
+          hoverTooltip.textContent = `${QUOTES_DB[cat].label} · 클릭하여 명언 보기`;
+          hoverTooltip.style.left = `${e.clientX}px`;
+          hoverTooltip.style.top = `${e.clientY}px`;
+          hoverTooltip.classList.add('show');
+          return;
+        }
+      }
+      renderer.domElement.style.cursor = 'grab';
+      hoverTooltip.classList.remove('show');
+    });
+
+    // 초기 진입 시 웰컴 명언 살짝 표시
+    setTimeout(() => {
+      showQuoteForCategory('betta');
+    }, 900);
+
+    // =========================================================================
+    // 13. 메인 애니메이션 루프 & 리사이즈 처리
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const waterBasePositions = waterSurfaceGeo.attributes.position.array.slice();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // 수초 셰이더 타임 업데이트
+      swayUniforms.uTime.value = elapsed;
+
+      // 물고기 유영 및 지느러미 움직임 업데이트
+      updateFishes(dt, elapsed);
+
+      // 공기 기포 상승 업데이트
+      updateBubbles(dt, elapsed);
+
+      // 수면 잔물결 & 빛 일렁임 애니메이션
+      causticTex.offset.x = elapsed * 0.025;
+      causticTex.offset.y = elapsed * 0.018;
+      const wPos = waterSurfaceGeo.attributes.position;
+      for (let i = 0; i < wPos.count; i++) {
+        const bx = waterBasePositions[i * 3];
+        const by = waterBasePositions[i * 3 + 1];
+        const waveZ =
+          Math.sin(bx * 0.85 + elapsed * 1.9) * 0.038 +
+          Math.cos(by * 1.1 + elapsed * 1.5) * 0.028;
+        wPos.setZ(i, waveZ);
+      }
+      wPos.needsUpdate = true;
+
+      // 바위 끝 작은 노란 오리의 아주 미세한 수중 부력 까딱임
+      yellowDuck.rotation.z = Math.sin(elapsed * 1.8) * 0.025;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

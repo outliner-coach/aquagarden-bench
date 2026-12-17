@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AquaGarden Bench</title>
-<meta name="description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물두 개를 골라 실행하고 비교합니다.">
+<meta name="description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물네 개를 골라 실행하고 비교합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -357,9 +357,9 @@ td.mark{text-align:center}
   <header class="head">
     <div class="brand">
       <h1>AquaGarden <em>Bench</em></h1>
-      <p>같은 핵심 요구사항, 스물두 번의 시도. 브라우저만으로 도는 3D 수족관.</p>
+      <p>같은 핵심 요구사항, 스물네 번의 시도. 브라우저만으로 도는 3D 수족관.</p>
     </div>
-    <p class="tally"><b id="tallyN">22</b> builds &nbsp;·&nbsp; <b id="tallySpan">16</b> months &nbsp;·&nbsp; <b>2</b> prompt variants</p>
+    <p class="tally"><b id="tallyN">24</b> builds &nbsp;·&nbsp; <b id="tallySpan">16</b> months &nbsp;·&nbsp; <b>2</b> prompt variants</p>
     <div class="seg" role="tablist" aria-label="보기 전환">
       <button role="tab" id="tabHome" aria-selected="true" aria-controls="paneHome">소개</button>
       <button role="tab" id="tabTank" aria-selected="false" aria-controls="paneTank">수조</button>
@@ -388,7 +388,7 @@ td.mark{text-align:center}
             <button class="btn" type="button" data-go="brief">프롬프트 전문</button>
           </div>
           <p class="facts">
-            <span><b id="homeN">22</b> builds</span>
+            <span><b id="homeN">24</b> builds</span>
             <span><b>3D</b> · WebGL</span>
             <span><b>1</b> 공통 요구사항</span>
             <span><b>2</b> 참고 사진</span>
@@ -749,6 +749,24 @@ const VERSIONS = [
     build:{label:"원 프롬프트 + 제작 중 브라우저 미검증",tone:"one",detail:"OpenAI Codex CLI 0.177.4에서 GPT-6.3 Astra(xhigh)를 실행했습니다. 공통 원문과 참고 사진에 제출 형식, 독립 구현 및 검증 규칙을 덧붙였습니다. 제작 중에는 브라우저를 실행할 수 없어 소프트웨어 렌더러로 구도와 조명을 보정했습니다. 갤러리에 넣은 뒤 별도로 Chrome에서 렌더링과 조명 조절, 클릭 명언을 확인했습니다."},
     req:{sp:4,fish:22,light:2,quote:1},
     f:{shader:0,instancing:0,caustics:1,shadow:0,aces:0,fog:0,tube:0,boids:0}
+  },
+  {
+    slug:"gemini-4-carbon", name:"Gemini 4 Carbon", tool:"Gemini API · 단일 응답", date:"2026-12-17", released:"2026-10-28",
+    repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gemini-4-carbon/index.html",
+    bytes:71674, lines:1918, three:"0.160.0", cdn:"jsDelivr",
+    note:"4종 16마리(크림슨 베타 1, 네온 테트라 8, 골든 선셋 구피 4, 판다 코리도라스 3). 조명 프리셋 4종과 주광·환경광·광원 색·기포량 조절, 9개 대상에 명언 25개를 제공합니다. 코스틱 텍스처는 물 표면 평면에만 입혀 바닥에는 무늬가 드리우지 않고, 테트라는 군영 중심 근처를 목표로 삼을 뿐 이웃과 계산하지 않습니다.",
+    build:{label:"원 프롬프트 · 단일 응답",tone:"one",detail:"Gemini API generateContent(v1beta)를 직접 호출해 공통 원문과 참고 사진만 한 번 보내고, 응답의 HTML 코드 블록을 <b>한 글자도 고치지 않고</b> 수록했습니다. 도구·브라우저·파일 접근이 없는 대화 1회 단일 응답이고, 원프롬프트 뒤에 짧은 제출 형식 두 줄만 덧붙였습니다. 첫 시도는 생각 단계를 high로 올렸다가 생각 13,191 + 출력 19,577 토큰이 출력 한도 32,768에 닿아 HTML이 잘렸습니다(잘린 결과는 버렸습니다). 두 번째 시도에서 모델 기본값 medium으로 낮춰 다시 받았고(생각 1,491 + 출력 25,714 토큰, 출력 한도 32,768, 260초, finishReason STOP) 이것이 수록본입니다. 제작 중 검증은 없고, 갤러리에 넣은 뒤 별도로 Chrome에서 렌더링과 조명 조절, 클릭 명언을 확인했습니다(제작자가 확인한 것이 아닙니다)."},
+    req:{sp:4,fish:16,light:2,quote:1},
+    f:{shader:1,instancing:1,caustics:0,shadow:1,aces:1,fog:1,tube:1,boids:0}
+  },
+  {
+    slug:"gemini-4-neon", name:"Gemini 4 Neon", tool:"Gemini API · 단일 응답", date:"2026-12-17", released:"2026-11-18",
+    repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/gemini-4-neon/index.html",
+    bytes:113030, lines:3187, three:"0.160.0", cdn:"jsDelivr",
+    note:"4종 13마리(붉은 하프문 베타 1, 네온 테트라 6, 골든 구라미 3, 판다 코리도라스 3). 네온 테트라는 이웃과 결속·정렬·분리를 계산하는 군영이고, 바닥 바로 위에 가산 혼합 셰이더로 코스틱을 덮습니다. 조명 프리셋 4종과 밝기·색온도·기포량 조절, 11개 대상에 명언 25개를 제공하며 글꼴은 Google Fonts에서 불러옵니다.",
+    build:{label:"원 프롬프트 · 단일 응답",tone:"one",detail:"Gemini API generateContent(v1beta)를 직접 호출해 공통 원문과 참고 사진만 한 번 보내고, 응답의 HTML 코드 블록을 <b>한 글자도 고치지 않고</b> 수록했습니다. 도구·브라우저·파일 접근이 없는 대화 1회 단일 응답이고, 원프롬프트 뒤에 짧은 제출 형식 두 줄만 덧붙였습니다. 첫 시도는 생각 단계를 xhigh로 올렸다가 생각 15,048 + 출력 50,488 토큰이 출력 한도 65,536에 닿아 HTML이 잘렸습니다(잘린 결과는 버렸습니다). 두 번째 시도에서 모델 기본값 high로 낮춰 다시 받았고(생각 7,624 + 출력 41,122 토큰, 출력 한도 65,536, 306초, finishReason STOP) 이것이 수록본입니다. 제작 중 검증은 없고, 갤러리에 넣은 뒤 별도로 Chrome에서 렌더링과 조명 조절, 클릭 명언을 확인했습니다(제작자가 확인한 것이 아닙니다)."},
+    req:{sp:4,fish:13,light:2,quote:1},
+    f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:1,tube:1,boids:1}
   }
 ];
 

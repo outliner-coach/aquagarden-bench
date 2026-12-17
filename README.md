@@ -1,6 +1,6 @@
 # AquaGarden Bench
 
-같은 핵심 요구사항을 서로 다른 AI 모델에게 주고 받은 **브라우저 전용 3D 수족관** 스물두 개를,
+같은 핵심 요구사항을 서로 다른 AI 모델에게 주고 받은 **브라우저 전용 3D 수족관** 스물네 개를,
 한 페이지에서 골라 실행하고 비교하는 갤러리입니다.
 
 **라이브**: https://outliner-coach.github.io/aquagarden-bench/
@@ -9,8 +9,8 @@
 
 ## 공통 요구사항
 
-스물두 버전은 모두 같은 핵심 요구사항에서 출발했습니다.
-07·08을 제외한 스무 개는 공통 프롬프트와 사진을, 2026년 5월의 07·08은 별도 문장과 같은 두 번째 사진을 사용했습니다.
+스물네 버전은 모두 같은 핵심 요구사항에서 출발했습니다.
+07·08을 제외한 스물두 개는 공통 프롬프트와 사진을, 2026년 5월의 07·08은 별도 문장과 같은 두 번째 사진을 사용했습니다.
 다만 **제작 조건은 서로 다릅니다** — 아래 「제작 조건」 절을 먼저 봐주세요.
 갤러리의 **프롬프트** 탭에서 원문과 이미지를 나란히 볼 수 있고,
 원문 파일은 [prompt.md](https://github.com/outliner-coach/aquagarden_gemini_flash_3.5/blob/main/prompt.md) 에 있습니다.
@@ -58,6 +58,8 @@
 | 20 | GPT-6.2 Sol xhigh | OpenAI Codex CLI | [2026-11-17](https://help.openai.com/en/articles/9624314-model-release-notes) | 2026-12-14 | 64 KB · 1,316줄 | 0.160.1 | 이 저장소 |
 | 21 | GPT-6.1 Terra xhigh | OpenAI Codex CLI | [2026-10-26](https://help.openai.com/en/articles/9624314-model-release-notes) | 2026-12-14 | 22 KB · 67줄 | 0.170.0 | 이 저장소 |
 | 22 | GPT-6.3 Astra xhigh | OpenAI Codex CLI | [2026-12-11](https://openai.com/index/introducing-gpt-6-3-astra/) | 2026-12-14 | 56 KB · 1,143줄 | 미사용 (WebGL 2) | 이 저장소 |
+| 23 | Gemini 4 Carbon | Gemini API · 단일 응답 | [2026-10-28](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/) | 2026-12-17 | 70 KB · 1,918줄 | 0.160.0 | 이 저장소 |
+| 24 | Gemini 4 Neon | Gemini API · 단일 응답 | [2026-11-18](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) | 2026-12-17 | 110 KB · 3,187줄 | 0.160.0 | 이 저장소 |
 
 02는 최초 사용 모델인 Gemini 3의 출시일을 기준으로 정렬했습니다.
 10은 [GLM-5.3-Flash가 Ox Alpha라는 이름으로 테스트되던 기간](https://z.ai/blog/glm-5.3-flash)에 제작되어 정식 공개일보다 제작일이 앞섭니다.
@@ -65,9 +67,9 @@
 01·06·09·10 은 원본 저장소에서, 03·04·05 는 사내 슬랙에 공유된 첨부 파일에서,
 07·08 은 `/Users/friends/ai`의 과거 테스트 폴더에서 **수정 없이 그대로** 가져왔습니다.
 02 는 `gh-pages` 빌드를 그대로 받아 자산 경로만 상대 경로로 고쳤습니다.
-11번부터 22번까지는 이 저장소에서 처음 만들어졌습니다.
+11번부터 24번까지는 이 저장소에서 처음 만들어졌습니다.
 
-02 를 뺀 스물한 개는 HTML 파일 하나로 끝나고, 02 만 React 빌드라 번들이 함께 들어 있습니다.
+02 를 뺀 스물세 개는 HTML 파일 하나로 끝나고, 02 만 React 빌드라 번들이 함께 들어 있습니다.
 
 제외한 것: `aquagarden-for-builder`(요청에 따라).
 
@@ -77,7 +79,7 @@
 
 ```
 index.html                                  갤러리 (수조 · 비교표 · 프롬프트)
-assets/reference.jpg                        07·08을 제외한 스무 버전의 공통 참고 이미지
+assets/reference.jpg                        07·08을 제외한 스물두 버전의 공통 참고 이미지
 assets/reference-2026-05.webp               07·08 이 공유한 2026년 5월 참고 이미지
 versions/gpt-canvas/index.html              01
 versions/gemini-3-antigravity/              02  React 빌드 (index.html + assets/)
@@ -101,6 +103,8 @@ versions/gpt-6-2-astra-xhigh/index.html     19
 versions/gpt-6-2-sol-xhigh/index.html       20
 versions/gpt-6-1-terra-xhigh/index.html     21
 versions/gpt-6-3-astra-xhigh/index.html     22
+versions/gemini-4-carbon/index.html         23
+versions/gemini-4-neon/index.html           24
 ```
 
 갤러리는 선택한 버전 **하나만** iframe으로 불러옵니다.
@@ -167,6 +171,8 @@ python3 -m http.server 8790
 | 20 | GPT-6.2 Sol xhigh | 원 프롬프트 + 제작 중 브라우저 미검증 | OpenAI Codex CLI(xhigh)로 빈 폴더에서 공통 원문·사진만 보고 제작. 원프롬프트에 제출 형식 지시와 독립 구현·검증 규칙(폴더 밖 열람 금지, 가능하면 브라우저로 검증)을 덧붙임. Codex 샌드박스와 승인 정책(never) 때문에 브라우저 도구(Playwright MCP) 호출이 거부돼 실제 브라우저 검증을 못 함(node 로 장면 생성만 확인). 초반 Codex 기억 파일을 수족관 키워드로 검색(규칙 위반, 0건). 외부 조회는 context7 three.js 문서·three.js CDN 파일·자기 index.html 뿐(세션 기록 확인), 다른 수족관 버전 열람 없음. 무수정 단일 응답 측정은 아님 |
 | 21 | GPT-6.1 Terra xhigh | 원 프롬프트 + 제작 중 브라우저 미검증 | OpenAI Codex CLI(xhigh)로 빈 폴더에서 공통 원문·사진만 보고 제작. 원프롬프트에 제출 형식 지시와 독립 구현·검증 규칙(폴더 밖 열람 금지, 가능하면 브라우저로 검증)을 덧붙임. Codex 샌드박스와 승인 정책(never) 때문에 브라우저 도구(Playwright MCP) 호출이 거부돼 제작 중에는 문법 검사만 하고 렌더링은 확인하지 못함. 무수정 단일 응답 측정은 아님 |
 | 22 | GPT-6.3 Astra xhigh | 원 프롬프트 + 제작 중 브라우저 미검증 | OpenAI Codex CLI 0.177.4(xhigh)로 공통 원문과 사진을 제공하고 제출 형식·독립 구현·검증 규칙을 덧붙임. 제작 중에는 소프트웨어 렌더러로 구도와 조명을 보정하고, 수록 후 별도로 브라우저에서 검증 |
+| 23 | Gemini 4 Carbon | 원 프롬프트 · 단일 응답 | Gemini API(v1beta `generateContent`) 직접 호출. 도구 없이 API 단일 응답, 무수정. 첫 시도(최대 생각 단계 `high`)는 출력 한도로 잘려 기본 생각 단계 `medium`으로 재시도. 원프롬프트 뒤에 제출 형식 두 줄만 덧붙임. 제작 중 검증 없음, 수록 후 브라우저에서 따로 확인 |
+| 24 | Gemini 4 Neon | 원 프롬프트 · 단일 응답 | Gemini API(v1beta `generateContent`) 직접 호출. 도구 없이 API 단일 응답, 무수정. 첫 시도(최대 생각 단계 `xhigh`)는 출력 한도로 잘려 기본 생각 단계 `high`로 재시도. 원프롬프트 뒤에 제출 형식 두 줄만 덧붙임. 제작 중 검증 없음, 수록 후 브라우저에서 따로 확인 |
 
 특히 **02 는 순수 Gemini 3 결과물로 보기 어렵습니다.** 중간에 모델을 갈아탔습니다.
 
@@ -198,14 +204,17 @@ python3 -m http.server 8790
 | GPT-6.2 Sol xhigh | 3종 12마리 | 있음 | 있음 |
 | GPT-6.1 Terra xhigh | 3종 10마리 | 있음 | 있음 |
 | GPT-6.3 Astra xhigh | 4종 22마리 | 있음 | 있음 |
+| Gemini 4 Carbon | 4종 16마리 | 있음 | 있음 |
+| Gemini 4 Neon | 4종 13마리 | 있음 | 있음 |
 
 - **GPT-5** — 파일 전체에 `<input>` 도 `<button>` 도 하나 없습니다. 조명 UI 자체를 만들지 않았습니다.
 - **Gemini 3 / Antigravity** — 씬 위 여섯 지점을 클릭해봤지만 DOM 이 전혀 변하지 않고,
   번들 어디에도 한국어 문자열이 없습니다. 명언 상태를 담을 스토어는 만들어놨지만 아무도 호출하지 않습니다.
 
 19·20·21 은 제작자가 브라우저로 확인하지 못했지만, 이 저장소에서 크롬으로 열어 세 개 모두 렌더링되고 콘솔 오류 없이(favicon 404 제외) 조명 조절과 클릭 명언이 동작하는 것을 확인했습니다.
+23·24 는 도구 없는 API 단일 응답이라 제작 중 검증이 없었고, 수록 후 같은 방식으로 확인했습니다. 두 버전 모두 갤러리 iframe 안에서 렌더링·조명 조절·클릭 명언이 동작하고 콘솔 오류가 없었습니다.
 
-스물두 버전 모두 물고기 3종 이상을 구현했습니다.
+스물네 버전 모두 물고기 3종 이상을 구현했습니다.
 
 ## 알려진 특이사항
 
@@ -362,3 +371,27 @@ GPT-6.3 Astra를 OpenAI Codex CLI(`xhigh`)로 실행했습니다.
 - 바닥의 코스틱, 그림자와 수중 안개를 직접 구현했습니다. 기법 표에서 그림자와 안개는 three.js API를 사용한 경우에만 표시합니다.
 - 제작 중에는 소프트웨어 렌더러로 장면을 보정했습니다. 수록 과정에서 별도로 Chrome에서 단독 실행과 갤러리 화면을 열어 보고, 일시 정지 상태에서 밝기 0~100%, 조명 3종, 명언 12종을 확인했습니다.
 - [22번 수조 바로 열기](https://outliner-coach.github.io/aquagarden-bench/#gpt-6-3-astra-xhigh)
+
+## 23번 버전에 대하여
+
+Gemini 4 Carbon을 Gemini API로 직접 호출해 얻은 단일 응답입니다. 도구와 브라우저 없이 한 번 받은 HTML을 수정하지 않고 수록했습니다.
+[제작 조건과 구현 기록](versions/gemini-4-carbon/README.md)과 [원프롬프트 및 제작 조건](versions/gemini-4-carbon/prompt.md)을 참고하세요.
+
+- three.js 0.160.0, 단일 HTML(1,918줄), 외부 에셋 없음.
+- 4종 16마리(크림슨 베타 1, 네온 테트라 8, 골든 선셋 구피 4, 판다 코리도라스 3). 테트라는 이웃과 계산하지 않습니다.
+- 조명 프리셋 4종과 주광·환경광·광원 색·기포량 조절. 9개 대상에 명언 25개.
+- 코스틱 텍스처는 물 표면 평면에만 입혀 기법 표의 코스틱은 인정하지 않았습니다.
+- 첫 시도는 최대 생각 단계에서 출력 한도로 잘려 기본 생각 단계로 다시 받았습니다.
+- 바로 실행: https://outliner-coach.github.io/aquagarden-bench/#gemini-4-carbon
+
+## 24번 버전에 대하여
+
+Gemini 4 Neon을 같은 방식으로 호출해 얻은 단일 응답입니다.
+[제작 조건과 구현 기록](versions/gemini-4-neon/README.md)과 [원프롬프트 및 제작 조건](versions/gemini-4-neon/prompt.md)을 참고하세요.
+
+- three.js 0.160.0, 단일 HTML(3,187줄). 글꼴을 Google Fonts에서 불러옵니다.
+- 4종 13마리(붉은 하프문 베타 1, 네온 테트라 6, 골든 구라미 3, 판다 코리도라스 3). 네온 테트라는 결속·정렬·분리를 이웃과 계산하는 군영입니다.
+- 바닥 바로 위에 덮은 가산 혼합 셰이더가 코스틱을 드리웁니다. 수초·기포는 인스턴싱, 물고기 몸통 휨은 셰이더 주입입니다.
+- 조명 프리셋 4종과 밝기·색온도·기포량 조절. 11개 대상에 명언 25개.
+- 첫 시도는 최대 생각 단계에서 출력 한도로 잘려 기본 생각 단계로 다시 받았습니다.
+- 바로 실행: https://outliner-coach.github.io/aquagarden-bench/#gemini-4-neon

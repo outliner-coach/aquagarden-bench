@@ -1,0 +1,3187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 디지털 수족관 — Interactive Aquascape</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a1017;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #eef5f9;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Top Left Header */
+    .brand-badge {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 20;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(12, 20, 28, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      pointer-events: auto;
+    }
+
+    .brand-badge h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #f4fbff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #48e5c2;
+      box-shadow: 0 0 10px #48e5c2;
+      display: inline-block;
+    }
+
+    .brand-badge p {
+      margin-top: 3px;
+      font-size: 11px;
+      color: rgba(220, 236, 245, 0.72);
+      letter-spacing: 0.01em;
+    }
+
+    /* Top Right Control Panel */
+    .controls-wrapper {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .panel-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(12, 20, 28, 0.58);
+      color: #eff7fb;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .panel-toggle-btn:hover {
+      background: rgba(22, 36, 49, 0.75);
+      transform: translateY(-1px);
+    }
+
+    .control-panel {
+      width: 268px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(11, 18, 26, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .control-panel.collapsed {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .panel-section {
+      margin-bottom: 14px;
+    }
+
+    .panel-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(196, 224, 240, 0.75);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .preset-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e6f2f8;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .preset-btn.active {
+      background: rgba(72, 229, 194, 0.22);
+      border-color: rgba(72, 229, 194, 0.7);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(72, 229, 194, 0.22);
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .slider-row {
+      margin-bottom: 11px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(235, 246, 252, 0.9);
+      margin-bottom: 5px;
+    }
+
+    .slider-val {
+      font-variant-numeric: tabular-nums;
+      color: #8ceee0;
+      font-size: 11px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #48e5c2;
+      box-shadow: 0 0 8px rgba(72, 229, 194, 0.65);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    #temp-slider {
+      background: linear-gradient(90deg, #ffab66 0%, #fff7ea 50%, #7ec8ff 100%);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .small-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: #dcebf4;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .small-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Hover Tooltip */
+    .hover-tooltip {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(10, 18, 26, 0.78);
+      border: 1px solid rgba(130, 235, 215, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f0fafc;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, -140%) scale(0.95);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .hover-tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, -140%) scale(1);
+    }
+
+    .hover-tooltip span.hint {
+      color: #7eead6;
+      font-size: 10.5px;
+      margin-left: 5px;
+      font-weight: 400;
+    }
+
+    /* Quote Card */
+    .quote-card {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(24px);
+      z-index: 35;
+      width: min(560px, calc(100vw - 32px));
+      padding: 20px 24px 18px;
+      border-radius: 18px;
+      background: rgba(10, 17, 25, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .quote-card.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .quote-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .quote-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(72, 229, 194, 0.16);
+      border: 1px solid rgba(72, 229, 194, 0.38);
+      font-size: 12px;
+      font-weight: 500;
+      color: #a9f7e8;
+    }
+
+    .quote-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d8e8f2;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s;
+    }
+
+    .quote-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .quote-text {
+      font-family: 'Noto Serif KR', Georgia, serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: #f6fbff;
+      letter-spacing: -0.01em;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+
+    .quote-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quote-author {
+      font-size: 13px;
+      color: rgba(198, 224, 238, 0.85);
+      font-weight: 400;
+    }
+
+    .quote-next-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #dff3fa;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .quote-next-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Bottom guide pill */
+    .guide-pill {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 15;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: rgba(10, 17, 25, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12px;
+      color: rgba(226, 240, 248, 0.82);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .guide-pill.hidden {
+      opacity: 0;
+    }
+
+    /* Loading overlay */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 45%, #132838 0%, #091118 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.6s ease;
+    }
+
+    #loading-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-ring {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 3px solid rgba(72, 229, 194, 0.2);
+      border-top-color: #48e5c2;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 640px) {
+      .brand-badge {
+        top: 12px;
+        left: 12px;
+        padding: 8px 12px;
+      }
+      .brand-badge p {
+        display: none;
+      }
+      .controls-wrapper {
+        top: 12px;
+        right: 12px;
+      }
+      .control-panel {
+        width: 240px;
+      }
+      .quote-text {
+        font-size: 14.5px;
+      }
+      .guide-pill {
+        font-size: 11px;
+        padding: 6px 12px;
+      }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loader-ring"></div>
+    <div style="font-size: 14px; color: #bfe5ee; letter-spacing: 0.04em;">수족관을 채우는 중...</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <div class="brand-badge">
+    <h1><span class="brand-dot"></span>3D 디지털 수족관</h1>
+    <p>물고기 · 수초 · 유목 · 바위 · 오리를 클릭해 명언을 감상하세요</p>
+  </div>
+
+  <div class="controls-wrapper">
+    <button id="toggle-panel-btn" class="panel-toggle-btn" type="button">
+      <span>💡</span>
+      <span>조명 조절</span>
+    </button>
+
+    <div id="control-panel" class="control-panel">
+      <div class="panel-section">
+        <div class="section-title">조명 프리셋</div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="daylight" type="button">
+            <span class="swatch" style="background:#f5fbff; box-shadow:0 0 6px #cceeff;"></span>맑은 낮
+          </button>
+          <button class="preset-btn" data-preset="sunset" type="button">
+            <span class="swatch" style="background:#ff9a5a; box-shadow:0 0 6px #ff8844;"></span>노을빛
+          </button>
+          <button class="preset-btn" data-preset="moonlight" type="button">
+            <span class="swatch" style="background:#4b8bff; box-shadow:0 0 6px #3a75ff;"></span>달빛
+          </button>
+          <button class="preset-btn" data-preset="emerald" type="button">
+            <span class="swatch" style="background:#3de8b7; box-shadow:0 0 6px #2fd9a8;"></span>신비한 숲
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title">세부 설정</div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>조명 밝기</span>
+            <span id="brightness-val" class="slider-val">105%</span>
+          </div>
+          <input id="brightness-slider" type="range" min="20" max="160" value="105" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>색온도</span>
+            <span id="temp-val" class="slider-val">6500K</span>
+          </div>
+          <input id="temp-slider" type="range" min="0" max="100" value="52" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>공기 기포</span>
+            <span id="bubble-val" class="slider-val">100%</span>
+          </div>
+          <input id="bubble-slider" type="range" min="0" max="160" value="100" />
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="reset-cam-btn" class="small-btn" type="button">시점 초기화</button>
+        <button id="random-quote-btn" class="small-btn" type="button">오늘의 명언</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hover-tooltip" class="hover-tooltip"></div>
+
+  <div id="guide-pill" class="guide-pill">
+    드래그: 시점 회전 · 스크롤: 확대/축소 · 오브젝트 클릭: 명언 보기
+  </div>
+
+  <div id="quote-card" class="quote-card" role="dialog" aria-live="polite">
+    <div class="quote-header">
+      <div id="quote-tag" class="quote-tag">🐠 붉은 하프문 베타</div>
+      <button id="quote-close" class="quote-close" type="button" aria-label="닫기">×</button>
+    </div>
+    <div id="quote-text" class="quote-text"></div>
+    <div class="quote-footer">
+      <div id="quote-author" class="quote-author"></div>
+      <button id="quote-next-btn" class="quote-next-btn" type="button">다른 명언 보기 ↻</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. QUOTES DATABASE
+    // =========================================================================
+    const QUOTE_DATA = {
+      betta: {
+        name: '붉은 하프문 베타',
+        icon: '🐠',
+        quotes: [
+          {
+            text: '"많은 사람들이 평생을 낚시를 하면서도, 그들이 추구하는 것이 물고기가 아니라는 것을 깨닫지 못한다."',
+            author: '— 헨리 데이비드 소로우'
+          },
+          {
+            text: '"우아함은 눈에 띄기 위해 애쓰는 것이 아니라, 고요히 기억되는 것이다."',
+            author: '— 조르지오 아르마니'
+          },
+          {
+            text: '"가장 찬란한 붉은빛은 서두르지 않고 물결 속에서 천천히 펼쳐진다."',
+            author: '— 수족관의 단상'
+          }
+        ]
+      },
+      tetra: {
+        name: '네온 테트라',
+        icon: '🐟',
+        quotes: [
+          {
+            text: '"빨리 가려면 혼자 가고, 멀리 가려면 함께 가라."',
+            author: '— 아프리카 속담'
+          },
+          {
+            text: '"작은 빛들이 나란히 헤엄칠 때, 물속에도 은하수가 흐른다."',
+            author: '— 자연의 기록'
+          },
+          {
+            text: '"많은 사람들이 평생을 낚시를 하면서도, 그들이 추구하는 것이 물고기가 아니라는 것을 깨닫지 못한다."',
+            author: '— 헨리 데이비드 소로우'
+          }
+        ]
+      },
+      gourami: {
+        name: '골든 허니 구라미',
+        icon: '🐡',
+        quotes: [
+          {
+            text: '"행복은 나비와 같아서 쫓아가면 달아나지만, 조용히 머물러 있으면 어느새 곁에 내려앉는다."',
+            author: '— 너새니얼 호손'
+          },
+          {
+            text: '"천천히 나아간다고 해서 멈춘 것은 아니다. 물의 온도를 느끼는 것이 여행의 전부다."',
+            author: '— 고요한 사색'
+          }
+        ]
+      },
+      cory: {
+        name: '팬더 코리도라스',
+        icon: '🐟',
+        quotes: [
+          {
+            text: '"가장 낮은 곳을 묵묵히 지키는 이들이 결국 세상을 가장 맑게 만든다."',
+            author: '— 노자의 도덕경에서'
+          },
+          {
+            text: '"바닥을 세심하게 들여다보는 자만이 모래 속에 숨은 진주를 발견한다."',
+            author: '— 랄프 왈도 에머슨의 사유'
+          }
+        ]
+      },
+      driftwood: {
+        name: '유목 (Driftwood)',
+        icon: '🌿',
+        quotes: [
+          {
+            text: '"자연은 서두르지 않지만, 결국 모든 것을 이루어낸다."',
+            author: '— 노자'
+          },
+          {
+            text: '"시간은 나무를 깎아내지만, 흐르는 물은 그 흔적을 예술로 빚어낸다."',
+            author: '— 아쿠아스케이프 노트'
+          },
+          {
+            text: '"고목의 가지가 다시 이끼를 품듯, 끝처럼 보이는 곳에서 새로운 생명이 시작된다."',
+            author: '— 숲과 물의 기록'
+          }
+        ]
+      },
+      rock: {
+        name: '층암 바위 (Dragon Stone)',
+        icon: '🪨',
+        quotes: [
+          {
+            text: '"바위는 흐르는 물에 맞서지 않고, 그저 제자리를 지키며 물결의 노래를 듣는다."',
+            author: '— 선(禪)의 잠언'
+          },
+          {
+            text: '"변하지 않는 단단함이 중심에 있기에, 그 주변의 모든 흔들림이 아름다워진다."',
+            author: '— 마르쿠스 아우렐리우스'
+          }
+        ]
+      },
+      greenPlant: {
+        name: '초록 수초 & 모스',
+        icon: '🌱',
+        quotes: [
+          {
+            text: '"물결에 몸을 맡기고 부드럽게 흔들릴 줄 아는 줄기는 결코 꺾이지 않는다."',
+            author: '— 장자'
+          },
+          {
+            text: '"작은 풀잎 하나에도 우주 전체의 생명력이 조용히 숨 쉬고 있다."',
+            author: '— 월트 휘트먼'
+          }
+        ]
+      },
+      redPlant: {
+        name: '붉은 수초 (홍접초)',
+        icon: '🌺',
+        quotes: [
+          {
+            text: '"빛을 향해 고개를 드는 생명만이 가장 깊은 붉은빛을 피워낸다."',
+            author: '— 요한 볼프강 폰 괴테'
+          },
+          {
+            text: '"초록의 고요 속에 피어난 붉은 잎은 자연이 물속에 남긴 한 줄의 시다."',
+            author: '— 자연 에세이'
+          }
+        ]
+      },
+      duck: {
+        name: '바위 위의 노란 오리',
+        icon: '🐤',
+        quotes: [
+          {
+            text: '"어른이 된다는 것은 아이의 마음을 버리는 것이 아니라, 작은 오리 하나에도 미소 지을 여유를 지키는 것이다."',
+            author: '— 어린 왕자의 마음으로'
+          },
+          {
+            text: '"겉으로는 바위 위에서 평온해 보여도, 마음속은 언제나 새로운 모험을 꿈꾸고 있답니다."',
+            author: '— 노란 오리의 속삭임'
+          }
+        ]
+      },
+      bubbles: {
+        name: '공기 기포',
+        icon: '🫧',
+        quotes: [
+          {
+            text: '"숨을 천천히 고르는 짧은 순간이 하루 전체의 투명도를 바꾼다."',
+            author: '— 틱낫한'
+          },
+          {
+            text: '"가장 가벼운 것들이 언제나 가장 높은 빛을 향해 떠오른다."',
+            author: '— 가스통 바슐라르'
+          }
+        ]
+      },
+      substrate: {
+        name: '모래와 소일 바닥재',
+        icon: '🏝️',
+        quotes: [
+          {
+            text: '"깊은 뿌리는 보이지 않는 고요한 흙 속에서 가장 단단하게 자란다."',
+            author: '— 칼릴 지브란'
+          },
+          {
+            text: '"작은 모래알 하나하나가 모여 생명이 기대어 쉴 수 있는 대지가 된다."',
+            author: '— 자연의 지혜'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. SCENE, RENDERER & CAMERA SETUP
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c161f);
+    scene.fog = new THREE.FogExp2(0x162b38, 0.022);
+
+    const TANK = {
+      width: 14.0,
+      height: 7.4,
+      depth: 7.0,
+      waterY: 6.95
+    };
+
+    const camera = new THREE.PerspectiveCamera(
+      38,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    const DEFAULT_CAM_POS = new THREE.Vector3(0.15, 4.1, 14.4);
+    const DEFAULT_CAM_TARGET = new THREE.Vector3(0.0, 3.25, 0.0);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(DEFAULT_CAM_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 5.5;
+    controls.maxDistance = 24.0;
+    controls.maxPolarAngle = Math.PI * 0.56;
+    controls.minPolarAngle = 0.22;
+    controls.panSpeed = 0.65;
+    controls.update();
+
+    // Shared animation uniforms
+    const sharedUniforms = {
+      uTime: { value: 0 }
+    };
+
+    // Clickable registry
+    const clickableObjects = [];
+    function registerClickable(object3D, quoteKey) {
+      object3D.traverse((child) => {
+        if (child.isMesh) {
+          child.userData.quoteKey = quoteKey;
+          clickableObjects.push(child);
+        }
+      });
+    }
+
+    // Obstacle spheres for gentle fish avoidance
+    const obstacles = [];
+
+    // =========================================================================
+    // 3. PROCEDURAL TEXTURES
+    // =========================================================================
+    function createNoiseCanvas(size, drawFn) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      drawFn(ctx, size);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Stratified dragon-stone rock texture
+    const rockTexture = createNoiseCanvas(256, (ctx, s) => {
+      ctx.fillStyle = '#5d6150';
+      ctx.fillRect(0, 0, s, s);
+      // Horizontal sedimentary strata
+      for (let y = 0; y < s; y += 3) {
+        const v = Math.sin(y * 0.17) * 18 + (Math.random() - 0.5) * 24;
+        const r = Math.min(255, Math.max(0, 88 + v));
+        const g = Math.min(255, Math.max(0, 96 + v * 0.95));
+        const b = Math.min(255, Math.max(0, 74 + v * 0.8));
+        ctx.fillStyle = `rgb(${r|0},${g|0},${b|0})`;
+        ctx.fillRect(0, y, s, 3 + Math.random() * 2);
+      }
+      // Crevices & mossy speckles
+      for (let i = 0; i < 650; i++) {
+        const x = Math.random() * s;
+        const y = Math.random() * s;
+        const w = 4 + Math.random() * 22;
+        const h = 1 + Math.random() * 4;
+        if (Math.random() < 0.38) {
+          ctx.fillStyle = `rgba(74, 112, 42, ${0.15 + Math.random() * 0.3})`;
+        } else if (Math.random() < 0.65) {
+          ctx.fillStyle = `rgba(28, 32, 24, ${0.22 + Math.random() * 0.3})`;
+        } else {
+          ctx.fillStyle = `rgba(175, 178, 152, ${0.12 + Math.random() * 0.18})`;
+        }
+        ctx.fillRect(x, y, w, h);
+      }
+    });
+    rockTexture.repeat.set(2, 2);
+
+    // Driftwood bark texture
+    const woodTexture = createNoiseCanvas(256, (ctx, s) => {
+      ctx.fillStyle = '#5a4332';
+      ctx.fillRect(0, 0, s, s);
+      for (let x = 0; x < s; x += 2) {
+        const shade = (Math.random() - 0.5) * 28;
+        ctx.fillStyle = `rgb(${(88 + shade)|0}, ${(65 + shade * 0.8)|0}, ${(48 + shade * 0.6)|0})`;
+        ctx.fillRect(x, 0, 2, s);
+      }
+      for (let i = 0; i < 320; i++) {
+        ctx.fillStyle = Math.random() < 0.5 ? 'rgba(35, 22, 14, 0.25)' : 'rgba(130, 102, 78, 0.2)';
+        ctx.fillRect(Math.random() * s, Math.random() * s, 2 + Math.random() * 3, 25 + Math.random() * 55);
+      }
+    });
+    woodTexture.repeat.set(1, 3);
+
+    // Grainy substrate texture
+    const soilTexture = createNoiseCanvas(256, (ctx, s) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 3200; i++) {
+        const x = Math.random() * s;
+        const y = Math.random() * s;
+        const r = 1 + Math.random() * 2.2;
+        const lum = 180 + Math.random() * 75;
+        ctx.fillStyle = `rgb(${lum|0},${lum|0},${lum|0})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    soilTexture.repeat.set(7, 4);
+
+    // Neon Tetra skin texture (mapped UV: u along body, v around)
+    function createNeonTetraTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      // Silver-olive back to silvery belly
+      const grad = ctx.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0.0, '#2c4654');
+      grad.addColorStop(0.32, '#78c9d8');
+      grad.addColorStop(0.55, '#dce9ef');
+      grad.addColorStop(1.0, '#b9cad3');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 128);
+
+      // Iconic electric cyan-blue neon stripe (from nose towards tail)
+      const blueGrad = ctx.createLinearGradient(0, 34, 0, 62);
+      blueGrad.addColorStop(0, 'rgba(0, 238, 255, 0.2)');
+      blueGrad.addColorStop(0.5, '#00f2ff');
+      blueGrad.addColorStop(1, 'rgba(0, 175, 255, 0.15)');
+      ctx.fillStyle = blueGrad;
+      ctx.fillRect(10, 36, 195, 22);
+
+      // Iconic crimson-red rear lower stripe
+      const redGrad = ctx.createLinearGradient(115, 0, 250, 0);
+      redGrad.addColorStop(0, 'rgba(255, 30, 50, 0)');
+      redGrad.addColorStop(0.25, '#ff203c');
+      redGrad.addColorStop(1, '#dc0c26');
+      ctx.fillStyle = redGrad;
+      ctx.fillRect(110, 58, 146, 34);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Betta fin ray translucent texture
+    function createBettaFinTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(30, 128, 10, 128, 128, 150);
+      grad.addColorStop(0.0, '#820616');
+      grad.addColorStop(0.45, '#c91229');
+      grad.addColorStop(0.85, '#e82442');
+      grad.addColorStop(1.0, '#ff4d6a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Delicate radiating fin rays
+      ctx.strokeStyle = 'rgba(255, 165, 180, 0.28)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 42; i++) {
+        const a = -0.9 + (i / 41) * 1.8;
+        ctx.beginPath();
+        ctx.moveTo(10, 128);
+        ctx.lineTo(10 + Math.cos(a) * 260, 128 + Math.sin(a) * 260);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(60, 0, 12, 0.3)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 28; i++) {
+        const a = -0.85 + (i / 27) * 1.7;
+        ctx.beginPath();
+        ctx.moveTo(10, 128);
+        ctx.lineTo(10 + Math.cos(a) * 260, 128 + Math.sin(a) * 260);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Panda Corydoras skin texture
+    function createCoryTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0, '#d8ccb8');
+      grad.addColorStop(0.55, '#f0e6d4');
+      grad.addColorStop(1, '#fff8ee');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 128);
+
+      // Panda eye mask band
+      ctx.fillStyle = '#1b1b20';
+      ctx.beginPath();
+      ctx.ellipse(54, 52, 16, 44, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tail peduncle black patch
+      ctx.beginPath();
+      ctx.ellipse(216, 60, 20, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dorsal base dark patch
+      ctx.beginPath();
+      ctx.ellipse(122, 14, 24, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const neonTetraTex = createNeonTetraTexture();
+    const bettaFinTex = createBettaFinTexture();
+    const coryTex = createCoryTexture();
+
+    // =========================================================================
+    // 4. LIGHTING SYSTEM
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight(0xdff5ff, 0x263528, 0.9);
+    scene.add(hemiLight);
+
+    const mainLight = new THREE.DirectionalLight(0xfffaf2, 2.2);
+    mainLight.position.set(1.5, 13.5, 4.5);
+    mainLight.castShadow = true;
+    mainLight.shadow.mapSize.set(1024, 1024);
+    mainLight.shadow.camera.near = 2;
+    mainLight.shadow.camera.far = 25;
+    mainLight.shadow.camera.left = -9;
+    mainLight.shadow.camera.right = 9;
+    mainLight.shadow.camera.top = 7;
+    mainLight.shadow.camera.bottom = -7;
+    mainLight.shadow.bias = -0.0008;
+    scene.add(mainLight);
+
+    // Front fill light so red betta & red plants pop vibrantly
+    const frontFillLight = new THREE.DirectionalLight(0xd9f0ff, 0.65);
+    frontFillLight.position.set(-2.0, 5.0, 11.0);
+    scene.add(frontFillLight);
+
+    // Subtle animated underwater caustic lights
+    const causticLight1 = new THREE.PointLight(0x9ceeff, 1.35, 16, 1.5);
+    causticLight1.position.set(-3.0, 6.2, 0.5);
+    scene.add(causticLight1);
+
+    const causticLight2 = new THREE.PointLight(0xffe6cc, 1.15, 16, 1.5);
+    causticLight2.position.set(3.2, 6.2, -0.4);
+    scene.add(causticLight2);
+
+    // Overhead LED light fixture bar (visual accent)
+    const ledBarGroup = new THREE.Group();
+    const ledFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(12.2, 0.16, 0.9),
+      new THREE.MeshStandardMaterial({ color: 0x222a32, metalness: 0.75, roughness: 0.3 })
+    );
+    ledFrame.position.set(0, TANK.height + 0.68, 0);
+    ledBarGroup.add(ledFrame);
+
+    const ledStripMat = new THREE.MeshBasicMaterial({ color: 0xf4fbff });
+    const ledStrip = new THREE.Mesh(new THREE.PlaneGeometry(11.8, 0.62), ledStripMat);
+    ledStrip.rotation.x = Math.PI / 2;
+    ledStrip.position.set(0, TANK.height + 0.59, 0);
+    ledBarGroup.add(ledStrip);
+
+    // Sleek side legs for LED bar
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x394450, metalness: 0.8, roughness: 0.25 });
+    [-6.1, 6.1].forEach((lx) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.75, 0.2), legMat);
+      leg.position.set(lx, TANK.height + 0.32, 0);
+      ledBarGroup.add(leg);
+    });
+    scene.add(ledBarGroup);
+
+    // =========================================================================
+    // 5. AQUARIUM TANK ENCLOSURE & BACKLIGHT PANEL
+    // =========================================================================
+    const tankGroup = new THREE.Group();
+    scene.add(tankGroup);
+
+    // Backlight frosted gradient panel (just like high-end ADA aquascapes & reference photo)
+    const backPanelMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTopColor: { value: new THREE.Color(0xeef3f9) },
+        uBottomColor: { value: new THREE.Color(0xd7d6e6) },
+        uIntensity: { value: 0.85 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTopColor;
+        uniform vec3 uBottomColor;
+        uniform float uIntensity;
+        varying vec2 vUv;
+        void main() {
+          float g = smoothstep(0.0, 1.0, vUv.y);
+          vec3 col = mix(uBottomColor, uTopColor, g);
+          float vignette = 1.0 - 0.16 * length((vUv - 0.5) * vec2(1.2, 0.9));
+          gl_FragColor = vec4(col * uIntensity * vignette, 1.0);
+        }
+      `
+    });
+
+    const backPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(TANK.width, TANK.height),
+      backPanelMat
+    );
+    backPanel.position.set(0, TANK.height / 2, -TANK.depth / 2 - 0.04);
+    tankGroup.add(backPanel);
+
+    // Subtle glass tank edges (rimless aesthetic)
+    const tankBoxGeo = new THREE.BoxGeometry(TANK.width, TANK.height, TANK.depth);
+    const tankEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(tankBoxGeo),
+      new THREE.LineBasicMaterial({ color: 0xbfe7ff, transparent: true, opacity: 0.32 })
+    );
+    tankEdges.position.set(0, TANK.height / 2, 0);
+    tankGroup.add(tankEdges);
+
+    // Side subtle glass panes (not raycasted)
+    const sideGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd9f4ff,
+      transparent: true,
+      opacity: 0.075,
+      roughness: 0.08,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+
+    const leftGlass = new THREE.Mesh(new THREE.PlaneGeometry(TANK.depth, TANK.height), sideGlassMat);
+    leftGlass.rotation.y = Math.PI / 2;
+    leftGlass.position.set(-TANK.width / 2, TANK.height / 2, 0);
+    tankGroup.add(leftGlass);
+
+    const rightGlass = new THREE.Mesh(new THREE.PlaneGeometry(TANK.depth, TANK.height), sideGlassMat);
+    rightGlass.rotation.y = -Math.PI / 2;
+    rightGlass.position.set(TANK.width / 2, TANK.height / 2, 0);
+    tankGroup.add(rightGlass);
+
+    // Cabinet base under tank
+    const standMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(TANK.width + 0.3, 1.4, TANK.depth + 0.3),
+      new THREE.MeshStandardMaterial({ color: 0x121820, roughness: 0.65, metalness: 0.15 })
+    );
+    standMesh.position.set(0, -0.71, 0);
+    standMesh.receiveShadow = true;
+    tankGroup.add(standMesh);
+
+    // Subtle background filter pipe silhouette on back-right (matching reference photo)
+    const pipeMat = new THREE.MeshStandardMaterial({
+      color: 0x5c6f7e,
+      transparent: true,
+      opacity: 0.42,
+      roughness: 0.3,
+      metalness: 0.4
+    });
+    const filterPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4.4, 14), pipeMat);
+    filterPipe.position.set(3.85, 5.2, -3.15);
+    tankGroup.add(filterPipe);
+    const heaterPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.6, 12), pipeMat);
+    heaterPipe.position.set(2.85, 5.1, -3.18);
+    tankGroup.add(heaterPipe);
+
+    // Animated water surface shader
+    const waterSurfaceGeo = new THREE.PlaneGeometry(TANK.width - 0.04, TANK.depth - 0.04, 48, 24);
+    waterSurfaceGeo.rotateX(-Math.PI / 2);
+
+    const waterSurfaceMat = new THREE.ShaderMaterial({
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      uniforms: {
+        uTime: sharedUniforms.uTime,
+        uColor: { value: new THREE.Color(0x9be2ff) },
+        uOpacity: { value: 0.26 }
+      },
+      vertexShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        varying float vWave;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          float w1 = sin(p.x * 1.15 + uTime * 1.9) * cos(p.z * 1.4 + uTime * 1.5);
+          float w2 = sin(p.x * 2.6 - uTime * 2.5 + p.z * 1.9) * 0.45;
+          // Extra gentle ripple above bubble diffuser on back right
+          float distBubble = length(p.xz - vec2(3.55, -2.1));
+          float bubbleRipple = sin(distBubble * 6.5 - uTime * 6.0) * exp(-distBubble * 0.6) * 0.65;
+          float h = (w1 * 0.045 + w2 * 0.025 + bubbleRipple * 0.04);
+          p.y += h;
+          vWave = h;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying vec2 vUv;
+        varying float vWave;
+        void main() {
+          float shimmer = smoothstep(0.015, 0.075, vWave) * 0.55;
+          vec3 col = mix(uColor, vec3(1.0), shimmer);
+          float edge = 1.0 - smoothstep(0.45, 0.5, max(abs(vUv.x - 0.5), abs(vUv.y - 0.5)));
+          gl_FragColor = vec4(col, uOpacity + shimmer * 0.35);
+        }
+      `
+    });
+    const waterSurface = new THREE.Mesh(waterSurfaceGeo, waterSurfaceMat);
+    waterSurface.position.y = TANK.waterY;
+    tankGroup.add(waterSurface);
+
+    // Subtle volumetric light rays (god rays) descending from water surface
+    const rayGroup = new THREE.Group();
+    const rayMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uTime: sharedUniforms.uTime,
+        uColor: { value: new THREE.Color(0xcff3ff) },
+        uAlpha: { value: 0.085 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uColor;
+        uniform float uAlpha;
+        varying vec2 vUv;
+        void main() {
+          float beam = sin(vUv.x * 16.0 + uTime * 0.65) * 0.5 + 0.5;
+          beam *= sin(vUv.x * 9.0 - uTime * 0.45) * 0.5 + 0.5;
+          float fadeY = smoothstep(0.0, 0.45, vUv.y) * smoothstep(1.0, 0.85, vUv.y);
+          float fadeX = sin(vUv.x * 3.14159);
+          float a = beam * fadeY * fadeX * uAlpha;
+          gl_FragColor = vec4(uColor, a);
+        }
+      `
+    });
+
+    for (let i = 0; i < 3; i++) {
+      const rayPlane = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 5.8), rayMat);
+      rayPlane.position.set((i - 1) * 1.4, 4.15, -1.5 + i * 1.35);
+      rayPlane.rotation.z = -0.14 + i * 0.06;
+      rayGroup.add(rayPlane);
+    }
+    scene.add(rayGroup);
+
+    // =========================================================================
+    // 6. SUBSTRATE (COSMETIC SAND LEFT-FRONT + DARK AQUASOIL + CROSS-SECTION)
+    // =========================================================================
+    function getSubstrateHeight(x, z) {
+      // Gentle slope upward toward the back & slightly mounded left/right
+      const backSlope = Math.max(0, (-z + 2.2) * 0.24);
+      const leftMound = Math.exp(-((x + 3.8) ** 2) * 0.14 - ((z + 0.5) ** 2) * 0.18) * 0.72;
+      const rightMound = Math.exp(-((x - 3.6) ** 2) * 0.12 - ((z + 0.6) ** 2) * 0.16) * 0.68;
+      const sandBank = Math.exp(-((x + 4.3) ** 2) * 0.22 - ((z - 2.4) ** 2) * 0.35) * 0.32;
+      const micro = Math.sin(x * 1.3) * Math.cos(z * 1.5) * 0.05;
+      return 0.52 + backSlope + leftMound + rightMound + sandBank + micro;
+    }
+
+    function isSandZone(x, z) {
+      // Front-left cosmetic tan sand matching the reference photo
+      return x < -1.15 + Math.sin(z * 1.4) * 0.35 && z > 0.65 + (x + 4.5) * 0.18;
+    }
+
+    const subGroup = new THREE.Group();
+    const subW = TANK.width - 0.06;
+    const subD = TANK.depth - 0.06;
+    const segX = 56;
+    const segZ = 28;
+    const subGeo = new THREE.PlaneGeometry(subW, subD, segX, segZ);
+    subGeo.rotateX(-Math.PI / 2);
+
+    const posAttr = subGeo.attributes.position;
+    const colors = [];
+    const sandCol = new THREE.Color(0xc59a69);
+    const soilCol = new THREE.Color(0x272320);
+    const tmpCol = new THREE.Color();
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i);
+      const vz = posAttr.getZ(i);
+      const vy = getSubstrateHeight(vx, vz);
+      posAttr.setY(i, vy);
+
+      // Smooth transition between front-left tan sand and dark volcanic soil
+      const sandFactor = THREE.MathUtils.smoothstep(-vx, 0.75, 2.35) * THREE.MathUtils.smoothstep(vz, 0.35, 1.75);
+      tmpCol.copy(soilCol).lerp(sandCol, sandFactor);
+      const jitter = (Math.random() - 0.5) * 0.04;
+      tmpCol.offsetHSL(0, 0, jitter);
+      colors.push(tmpCol.r, tmpCol.g, tmpCol.b);
+    }
+    subGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    subGeo.computeVertexNormals();
+
+    const substrateMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      map: soilTexture,
+      roughness: 0.92,
+      metalness: 0.02
+    });
+    const substrateMesh = new THREE.Mesh(subGeo, substrateMat);
+    substrateMesh.receiveShadow = true;
+    subGroup.add(substrateMesh);
+
+    // Front cross-section skirt showing sand + dark aquasoil layer against glass
+    function buildSubstrateSkirt(isFront) {
+      const zVal = isFront ? subD / 2 : -subD / 2;
+      const skirtGeo = new THREE.BufferGeometry();
+      const verts = [];
+      const cols = [];
+      const uvs = [];
+      const steps = 64;
+      for (let i = 0; i < steps; i++) {
+        const t0 = i / steps;
+        const t1 = (i + 1) / steps;
+        const x0 = -subW / 2 + t0 * subW;
+        const x1 = -subW / 2 + t1 * subW;
+        const y0 = getSubstrateHeight(x0, zVal);
+        const y1 = getSubstrateHeight(x1, zVal);
+
+        const c0 = soilCol.clone().lerp(sandCol, isFront ? THREE.MathUtils.smoothstep(-x0, 0.75, 2.35) : 0);
+        const c1 = soilCol.clone().lerp(sandCol, isFront ? THREE.MathUtils.smoothstep(-x1, 0.75, 2.35) : 0);
+        const deepC0 = c0.clone().multiplyScalar(0.55);
+        const deepC1 = c1.clone().multiplyScalar(0.55);
+
+        if (isFront) {
+          verts.push(x0, y0, zVal, x0, 0, zVal, x1, y1, zVal);
+          verts.push(x1, y1, zVal, x0, 0, zVal, x1, 0, zVal);
+        } else {
+          verts.push(x0, y0, zVal, x1, y1, zVal, x0, 0, zVal);
+          verts.push(x1, y1, zVal, x1, 0, zVal, x0, 0, zVal);
+        }
+        cols.push(c0.r, c0.g, c0.b, deepC0.r, deepC0.g, deepC0.b, c1.r, c1.g, c1.b);
+        cols.push(c1.r, c1.g, c1.b, deepC0.r, deepC0.g, deepC0.b, deepC1.r, deepC1.g, deepC1.b);
+        uvs.push(t0 * 6, 1, t0 * 6, 0, t1 * 6, 1, t1 * 6, 1, t0 * 6, 0, t1 * 6, 0);
+      }
+      skirtGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      skirtGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+      skirtGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      skirtGeo.computeVertexNormals();
+      return new THREE.Mesh(skirtGeo, substrateMat);
+    }
+    subGroup.add(buildSubstrateSkirt(true));
+    subGroup.add(buildSubstrateSkirt(false));
+
+    // Side skirts
+    function buildSideSkirt(isRight) {
+      const xVal = isRight ? subW / 2 : -subW / 2;
+      const skirtGeo = new THREE.BufferGeometry();
+      const verts = [];
+      const cols = [];
+      const steps = 28;
+      for (let i = 0; i < steps; i++) {
+        const z0 = -subD / 2 + (i / steps) * subD;
+        const z1 = -subD / 2 + ((i + 1) / steps) * subD;
+        const y0 = getSubstrateHeight(xVal, z0);
+        const y1 = getSubstrateHeight(xVal, z1);
+        const f0 = !isRight ? THREE.MathUtils.smoothstep(z0, 0.35, 1.75) : 0;
+        const f1 = !isRight ? THREE.MathUtils.smoothstep(z1, 0.35, 1.75) : 0;
+        const c0 = soilCol.clone().lerp(sandCol, f0);
+        const c1 = soilCol.clone().lerp(sandCol, f1);
+        const d0 = c0.clone().multiplyScalar(0.55);
+        const d1 = c1.clone().multiplyScalar(0.55);
+
+        if (isRight) {
+          verts.push(xVal, y0, z0, xVal, y1, z1, xVal, 0, z0);
+          verts.push(xVal, y1, z1, xVal, 0, z1, xVal, 0, z0);
+        } else {
+          verts.push(xVal, y0, z0, xVal, 0, z0, xVal, y1, z1);
+          verts.push(xVal, y1, z1, xVal, 0, z0, xVal, 0, z1);
+        }
+        cols.push(c0.r, c0.g, c0.b, c1.r, c1.g, c1.b, d0.r, d0.g, d0.b);
+        cols.push(c1.r, c1.g, c1.b, d1.r, d1.g, d1.b, d0.r, d0.g, d0.b);
+      }
+      skirtGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      skirtGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+      skirtGeo.computeVertexNormals();
+      return new THREE.Mesh(skirtGeo, substrateMat);
+    }
+    subGroup.add(buildSideSkirt(false));
+    subGroup.add(buildSideSkirt(true));
+
+    scene.add(subGroup);
+    registerClickable(subGroup, 'substrate');
+
+    // Subtle animated caustics overlay hovering right above substrate
+    const causticOverlayGeo = subGeo.clone();
+    const cPos = causticOverlayGeo.attributes.position;
+    for (let i = 0; i < cPos.count; i++) {
+      cPos.setY(i, cPos.getY(i) + 0.028);
+    }
+    const causticOverlayMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: sharedUniforms.uTime,
+        uColor: { value: new THREE.Color(0x9beeff) },
+        uIntensity: { value: 0.22 }
+      },
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uColor;
+        uniform float uIntensity;
+        varying vec3 vWorldPos;
+        float caustic(vec2 p, float t) {
+          float v = sin(p.x * 2.1 + t * 1.4 + sin(p.y * 1.9 - t * 1.1));
+          v += cos(p.y * 2.4 - t * 1.2 + cos(p.x * 2.2 + t * 0.9));
+          v += sin((p.x + p.y) * 1.8 + t * 1.6);
+          return pow(smoothstep(1.0, 2.7, abs(v)), 2.2);
+        }
+        void main() {
+          float c = caustic(vWorldPos.xz * 0.95, uTime) + 0.5 * caustic(vWorldPos.xz * 1.55 + 2.0, -uTime * 0.8);
+          gl_FragColor = vec4(uColor, clamp(c * uIntensity, 0.0, 0.45));
+        }
+      `
+    });
+    const causticOverlay = new THREE.Mesh(causticOverlayGeo, causticOverlayMat);
+    scene.add(causticOverlay);
+
+    // =========================================================================
+    // 7. HARDSCAPE: LAYERED DRAGON-STONE ROCKS & BRANCHING DRIFTWOOD
+    // =========================================================================
+    const rockMat = new THREE.MeshStandardMaterial({
+      map: rockTexture,
+      roughness: 0.88,
+      metalness: 0.04,
+      color: 0xb7bc9f
+    });
+
+    function createDragonRock(rx, ry, rz, seed, flatStrat = 0.25) {
+      const geo = new THREE.IcosahedronGeometry(1.0, 3);
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        let x = p.getX(i);
+        let y = p.getY(i);
+        let z = p.getZ(i);
+        // Layered craggy stratification
+        const strata = Math.sin(y * 9.5 + seed * 3.1) * 0.12 + Math.cos(y * 17.0 + x * 4.0) * 0.06;
+        const crag =
+          Math.sin(x * 3.2 + seed) * Math.cos(z * 3.5 - seed * 0.7) * 0.22 +
+          Math.sin((x + y + z) * 5.8 + seed * 2.0) * 0.08;
+        const scale = 1.0 + strata + crag;
+        x *= rx * scale;
+        y *= ry * (1.0 + crag * 0.7) * (1.0 - flatStrat * 0.15);
+        z *= rz * scale;
+        p.setXYZ(i, x, y, z);
+      }
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, rockMat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    const rocksGroup = new THREE.Group();
+
+    // Left-front moss-draped rock formation (matching reference photo)
+    const leftRock1 = createDragonRock(1.7, 1.05, 1.15, 1.2);
+    leftRock1.position.set(-3.3, 1.35, 0.95);
+    leftRock1.rotation.set(0.08, 0.35, -0.14);
+    rocksGroup.add(leftRock1);
+    obstacles.push({ pos: new THREE.Vector3(-3.3, 1.4, 0.95), radius: 1.55 });
+
+    const leftRock2 = createDragonRock(1.25, 1.25, 1.0, 2.7);
+    leftRock2.position.set(-2.05, 1.65, -0.35);
+    leftRock2.rotation.set(-0.1, -0.25, 0.22);
+    rocksGroup.add(leftRock2);
+    obstacles.push({ pos: new THREE.Vector3(-2.05, 1.75, -0.35), radius: 1.45 });
+
+    // Center canyon stones
+    const midRock1 = createDragonRock(0.8, 0.75, 0.7, 4.1);
+    midRock1.position.set(-0.55, 1.05, 1.65);
+    midRock1.rotation.set(0.12, 0.6, 0.15);
+    rocksGroup.add(midRock1);
+
+    const midRock2 = createDragonRock(0.95, 1.0, 0.72, 5.5);
+    midRock2.position.set(-0.05, 1.55, -0.15);
+    midRock2.rotation.set(-0.06, -0.4, -0.32);
+    rocksGroup.add(midRock2);
+    obstacles.push({ pos: new THREE.Vector3(-0.05, 1.55, -0.15), radius: 1.05 });
+
+    // Right-center dramatic layered dragon-stone shelf (signature shape from reference photo!)
+    const rightBase1 = createDragonRock(2.2, 0.82, 1.35, 7.3, 0.45);
+    rightBase1.position.set(3.2, 1.3, 0.75);
+    rightBase1.rotation.set(0.06, -0.18, -0.14);
+    rocksGroup.add(rightBase1);
+    obstacles.push({ pos: new THREE.Vector3(3.2, 1.4, 0.75), radius: 1.75 });
+
+    const rightTier2 = createDragonRock(2.05, 0.62, 1.15, 8.9, 0.5);
+    rightTier2.position.set(2.85, 2.02, 0.52);
+    rightTier2.rotation.set(0.04, -0.1, -0.17);
+    rocksGroup.add(rightTier2);
+    obstacles.push({ pos: new THREE.Vector3(2.85, 2.05, 0.52), radius: 1.55 });
+
+    // Protruding top ledge where the cute yellow duck perches!
+    const rightLedge = createDragonRock(1.45, 0.36, 0.85, 10.4, 0.65);
+    rightLedge.position.set(2.05, 2.52, 0.42);
+    rightLedge.rotation.set(0.03, -0.12, -0.14);
+    rocksGroup.add(rightLedge);
+    obstacles.push({ pos: new THREE.Vector3(2.05, 2.55, 0.42), radius: 1.15 });
+
+    // Extra detail pebbles
+    const pebbleCoords = [
+      [-1.4, 0.75, 2.15, 0.38, 0.25, 0.3],
+      [0.65, 0.78, 1.9, 0.34, 0.22, 0.28],
+      [1.45, 0.92, 1.45, 0.52, 0.34, 0.42],
+      [4.55, 1.15, 1.35, 0.62, 0.45, 0.5]
+    ];
+    pebbleCoords.forEach(([px, py, pz, sx, sy, sz], idx) => {
+      const pRock = createDragonRock(sx, sy, sz, 15 + idx * 2.3);
+      pRock.position.set(px, py, pz);
+      rocksGroup.add(pRock);
+    });
+
+    scene.add(rocksGroup);
+    registerClickable(rocksGroup, 'rock');
+
+    // =========================================================================
+    // 8. CUTE YELLOW DUCK FIGURINE ON THE ROCK LEDGE (From Reference Photo!)
+    // =========================================================================
+    const duckGroup = new THREE.Group();
+    const duckYellowMat = new THREE.MeshStandardMaterial({
+      color: 0xffd71a,
+      roughness: 0.28,
+      metalness: 0.05
+    });
+    const duckBeakMat = new THREE.MeshStandardMaterial({
+      color: 0xff7b1c,
+      roughness: 0.35
+    });
+    const duckEyeMat = new THREE.MeshStandardMaterial({
+      color: 0x111111,
+      roughness: 0.1
+    });
+
+    // Body
+    const duckBody = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), duckYellowMat);
+    duckBody.scale.set(1.0, 0.86, 1.18);
+    duckBody.position.set(0, 0.2, 0);
+    duckBody.castShadow = true;
+    duckGroup.add(duckBody);
+
+    // Tail tuft
+    const duckTail = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 12), duckYellowMat);
+    duckTail.position.set(0, 0.27, -0.25);
+    duckTail.rotation.x = -0.95;
+    duckGroup.add(duckTail);
+
+    // Head
+    const duckHead = new THREE.Mesh(new THREE.SphereGeometry(0.175, 20, 16), duckYellowMat);
+    duckHead.position.set(0, 0.44, 0.1);
+    duckHead.castShadow = true;
+    duckGroup.add(duckHead);
+
+    // Cute beak
+    const duckBeak = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), duckBeakMat);
+    duckBeak.scale.set(1.15, 0.55, 1.35);
+    duckBeak.position.set(0, 0.41, 0.27);
+    duckGroup.add(duckBeak);
+
+    // Tiny wings
+    [-1, 1].forEach((side) => {
+      const wing = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), duckYellowMat);
+      wing.scale.set(0.45, 0.72, 1.25);
+      wing.position.set(side * 0.22, 0.22, -0.02);
+      wing.rotation.z = side * -0.18;
+      duckGroup.add(wing);
+
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 10), duckEyeMat);
+      eye.position.set(side * 0.09, 0.48, 0.235);
+      duckGroup.add(eye);
+    });
+
+    // Perch on the tip of the right-center rock ledge
+    duckGroup.position.set(1.38, 2.86, 0.46);
+    duckGroup.rotation.y = -0.18;
+    scene.add(duckGroup);
+    registerClickable(duckGroup, 'duck');
+
+    // =========================================================================
+    // 9. BRANCHING DRIFTWOOD (유목) - Center-Left Soaring Tree Root Network
+    // =========================================================================
+    const driftwoodGroup = new THREE.Group();
+    const woodMat = new THREE.MeshStandardMaterial({
+      map: woodTexture,
+      color: 0x7b5d47,
+      roughness: 0.85,
+      metalness: 0.04
+    });
+
+    function createTaperedBranch(points, rStart, rEnd, tubularSegs = 22) {
+      const curve = new THREE.CatmullRomCurve3(points);
+      const radialSegs = 9;
+      const geo = new THREE.TubeGeometry(curve, tubularSegs, 1.0, radialSegs, false);
+      const pos = geo.attributes.position;
+      const frames = curve.computeFrenetFrames(tubularSegs, false);
+      const center = new THREE.Vector3();
+      const v = new THREE.Vector3();
+
+      for (let i = 0; i <= tubularSegs; i++) {
+        const t = i / tubularSegs;
+        const radius = THREE.MathUtils.lerp(rStart, rEnd, Math.pow(t, 0.82));
+        curve.getPointAt(t, center);
+        for (let j = 0; j <= radialSegs; j++) {
+          const idx = i * (radialSegs + 1) + j;
+          v.fromBufferAttribute(pos, idx).sub(center).multiplyScalar(radius).add(center);
+          pos.setXYZ(idx, v.x, v.y, v.z);
+        }
+      }
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, woodMat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    // Main stout driftwood trunk rising from center-left behind moss rocks
+    driftwoodGroup.add(createTaperedBranch([
+      new THREE.Vector3(-2.7, 1.0, -1.0),
+      new THREE.Vector3(-2.6, 2.3, -0.75),
+      new THREE.Vector3(-2.75, 3.8, -0.65),
+      new THREE.Vector3(-2.65, 5.2, -0.55),
+      new THREE.Vector3(-2.85, 6.45, -0.65)
+    ], 0.44, 0.14, 24));
+    obstacles.push({ pos: new THREE.Vector3(-2.65, 3.2, -0.7), radius: 1.35 });
+
+    // Sweeping wide upper branches reaching across upper-left & center-top (matching photo)
+    const branches = [
+      // Right-reaching main high branches
+      [
+        [[-2.7, 4.9, -0.58], [-1.7, 5.45, -0.52], [-0.4, 5.9, -0.6], [1.1, 6.45, -0.72]],
+        0.15, 0.03
+      ],
+      [
+        [[-2.65, 5.35, -0.58], [-1.3, 5.95, -0.4], [0.25, 6.55, -0.45], [1.75, 6.85, -0.6]],
+        0.12, 0.025
+      ],
+      [
+        [[-2.72, 4.4, -0.62], [-1.5, 4.65, -0.35], [-0.25, 4.8, -0.25], [0.95, 5.05, -0.4]],
+        0.11, 0.022
+      ],
+      // Delicate arched mid-right twigs curving down over the center valley
+      [
+        [[-2.4, 3.55, -0.5], [-1.35, 3.9, 0.05], [-0.4, 3.7, 0.45], [0.18, 3.05, 0.65]],
+        0.12, 0.025
+      ],
+      [
+        [[-1.85, 3.75, -0.12], [-0.95, 3.45, 0.35], [-0.42, 2.65, 0.62]],
+        0.075, 0.02
+      ],
+      // Left-sweeping high branches
+      [
+        [[-2.75, 5.15, -0.6], [-3.85, 5.75, -0.7], [-5.1, 6.3, -0.8]],
+        0.13, 0.025
+      ],
+      [
+        [[-2.75, 4.5, -0.65], [-3.9, 4.85, -0.3], [-4.95, 4.45, 0.1], [-5.45, 3.7, 0.35]],
+        0.1, 0.022
+      ],
+      // Spreading roots gripping the moss rocks
+      [
+        [[-2.65, 2.8, -0.65], [-3.6, 2.4, 0.05], [-4.4, 1.55, 0.7]],
+        0.18, 0.045
+      ],
+      [
+        [[-2.55, 2.5, -0.55], [-1.75, 2.0, 0.35], [-1.2, 1.25, 1.0]],
+        0.16, 0.04
+      ]
+    ];
+
+    branches.forEach(([pts, r0, r1]) => {
+      driftwoodGroup.add(createTaperedBranch(pts.map((p) => new THREE.Vector3(...p)), r0, r1, 18));
+    });
+
+    scene.add(driftwoodGroup);
+    registerClickable(driftwoodGroup, 'driftwood');
+
+    // =========================================================================
+    // 10. SWAYING AQUATIC PLANTS (Shader-driven organic underwater motion)
+    // =========================================================================
+    function applyWaterSway(material, amp = 0.22, speed = 1.35, cacheId = 'plant-sway') {
+      material.customProgramCacheKey = () => cacheId;
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = sharedUniforms.uTime;
+        shader.uniforms.uSwayAmp = { value: amp };
+        shader.uniforms.uSwaySpeed = { value: speed };
+        shader.vertexShader = `
+          uniform float uTime;
+          uniform float uSwayAmp;
+          uniform float uSwaySpeed;
+        ` + shader.vertexShader;
+
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+          #include <begin_vertex>
+          float h = clamp(position.y, 0.0, 4.8);
+          #ifdef USE_INSTANCING
+            float pPhase = instanceMatrix[3].x * 0.85 + instanceMatrix[3].z * 1.1;
+          #else
+            float pPhase = modelMatrix[3].x * 0.85 + modelMatrix[3].z * 1.1;
+          #endif
+          float wX = sin(uTime * uSwaySpeed + pPhase + h * 1.25) * 0.72
+                   + sin(uTime * uSwaySpeed * 1.85 + pPhase * 1.6 + h * 2.1) * 0.28;
+          float wZ = cos(uTime * uSwaySpeed * 0.82 + pPhase * 1.25 + h * 1.1);
+          float bend = h * h * 0.13;
+          transformed.x += wX * uSwayAmp * bend;
+          transformed.z += wZ * uSwayAmp * bend * 0.65;
+          `
+        );
+      };
+    }
+
+    // Helper: create a multi-leaf stem geometry anchored at y=0
+    function createStemPlantGeometry(height, leafPairs, leafLen, leafWid, curveAmp = 0.18) {
+      const positions = [];
+      const normals = [];
+      const indices = [];
+      let vIdx = 0;
+
+      // Slender central stem (simple tapered 3-sided prism)
+      const segs = 6;
+      const stemR = 0.018;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const y = t * height;
+        const cx = Math.sin(t * 2.4) * curveAmp * t;
+        const cz = Math.cos(t * 2.0) * curveAmp * 0.5 * t;
+        const r = stemR * (1.0 - t * 0.5);
+        for (let k = 0; k < 3; k++) {
+          const ang = (k / 3) * Math.PI * 2;
+          positions.push(cx + Math.cos(ang) * r, y, cz + Math.sin(ang) * r);
+          normals.push(Math.cos(ang), 0.2, Math.sin(ang));
+        }
+      }
+      for (let i = 0; i < segs; i++) {
+        for (let k = 0; k < 3; k++) {
+          const next = (k + 1) % 3;
+          const a = vIdx + i * 3 + k;
+          const b = vIdx + i * 3 + next;
+          const c = vIdx + (i + 1) * 3 + k;
+          const d = vIdx + (i + 1) * 3 + next;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+      vIdx += (segs + 1) * 3;
+
+      // Opposite/whorled paired leaves along the stem
+      for (let i = 1; i <= leafPairs; i++) {
+        const t = i / (leafPairs + 0.5);
+        const y = t * height;
+        const cx = Math.sin(t * 2.4) * curveAmp * t;
+        const cz = Math.cos(t * 2.0) * curveAmp * 0.5 * t;
+        const sizeScale = 0.65 + Math.sin(t * Math.PI) * 0.55;
+        const lLen = leafLen * sizeScale;
+        const lWid = leafWid * sizeScale;
+        const baseAngle = i * 1.15;
+
+        for (let pair = 0; pair < 2; pair++) {
+          const ang = baseAngle + pair * Math.PI;
+          const dirX = Math.cos(ang);
+          const dirZ = Math.sin(ang);
+          const perpX = -dirZ;
+          const perpZ = dirX;
+          const lift = 0.35 * lLen;
+
+          // Diamond/ovate leaf blade (4 vertices, 2 triangles)
+          const p0 = [cx, y, cz];
+          const p1 = [cx + dirX * lLen * 0.45 + perpX * lWid, y + lift * 0.65, cz + dirZ * lLen * 0.45 + perpZ * lWid];
+          const p2 = [cx + dirX * lLen, y + lift * 0.85, cz + dirZ * lLen];
+          const p3 = [cx + dirX * lLen * 0.45 - perpX * lWid, y + lift * 0.65, cz + dirZ * lLen * 0.45 - perpZ * lWid];
+
+          positions.push(...p0, ...p1, ...p2, ...p3);
+          for (let n = 0; n < 4; n++) {
+            normals.push(dirX * 0.2, 0.96, dirZ * 0.2);
+          }
+          indices.push(vIdx, vIdx + 1, vIdx + 2, vIdx, vIdx + 2, vIdx + 3);
+          vIdx += 4;
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const greenPlantsGroup = new THREE.Group();
+    const redPlantsGroup = new THREE.Group();
+
+    // 10A. Left Bright-Green Pearlweed / Rotala Bush (Matching photo left foreground/midground)
+    const brightGreenMat = new THREE.MeshStandardMaterial({
+      color: 0x73c938,
+      roughness: 0.62,
+      metalness: 0.02,
+      side: THREE.DoubleSide
+    });
+    applyWaterSway(brightGreenMat, 0.26, 1.45, 'sway-bright-green');
+
+    const pearlGeo = createStemPlantGeometry(2.1, 10, 0.34, 0.16, 0.18);
+    const pearlCount = 44;
+    const pearlInst = new THREE.InstancedMesh(pearlGeo, brightGreenMat, pearlCount);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < pearlCount; i++) {
+      const x = -6.5 + Math.random() * 2.55;
+      const z = -1.6 + Math.random() * 3.85;
+      const y = getSubstrateHeight(x, z) - 0.1;
+      dummy.position.set(x, y, z);
+      dummy.rotation.set((Math.random() - 0.5) * 0.16, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.18);
+      const s = 0.72 + Math.random() * 0.72;
+      dummy.scale.set(s, s * (0.85 + Math.random() * 0.45), s);
+      dummy.updateMatrix();
+      pearlInst.setMatrixAt(i, dummy.matrix);
+    }
+    greenPlantsGroup.add(pearlInst);
+
+    // 10B. Driftwood & Rock Java Moss Mound (Lush cushiony emerald moss on left-center)
+    const mossMat = new THREE.MeshStandardMaterial({
+      color: 0x5ea32b,
+      roughness: 0.85,
+      side: THREE.DoubleSide
+    });
+    applyWaterSway(mossMat, 0.12, 1.75, 'sway-moss');
+
+    const mossTuftGeo = createStemPlantGeometry(0.62, 6, 0.24, 0.12, 0.12);
+    const mossCount = 95;
+    const mossInst = new THREE.InstancedMesh(mossTuftGeo, mossMat, mossCount);
+    for (let i = 0; i < mossCount; i++) {
+      let x, y, z;
+      if (i < 62) {
+        // Main lush mound hugging driftwood base
+        const ang = Math.random() * Math.PI * 2;
+        const rad = Math.pow(Math.random(), 0.7) * 1.55;
+        x = -2.65 + Math.cos(ang) * rad;
+        z = -0.4 + Math.sin(ang) * rad * 0.9;
+        const dome = Math.max(0, 1.0 - (rad / 1.65) ** 2);
+        y = 1.9 + dome * 1.45 + (Math.random() - 0.5) * 0.28;
+      } else {
+        // Moss patches draped across left rocks & right ledge crevices
+        const onRight = Math.random() < 0.35;
+        if (onRight) {
+          x = 1.8 + Math.random() * 2.1;
+          z = 0.0 + Math.random() * 1.1;
+          y = 2.0 + Math.random() * 0.65;
+        } else {
+          x = -4.2 + Math.random() * 2.4;
+          z = 0.3 + Math.random() * 1.4;
+          y = 1.45 + Math.random() * 0.55;
+        }
+      }
+      dummy.position.set(x, y, z);
+      dummy.rotation.set((Math.random() - 0.5) * 0.65, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.65);
+      const s = 0.75 + Math.random() * 0.8;
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      mossInst.setMatrixAt(i, dummy.matrix);
+    }
+    greenPlantsGroup.add(mossInst);
+
+    // 10C. Mid-Background Tall Feathery Lime-Green Stem Plants
+    const tallGreenMat = new THREE.MeshStandardMaterial({
+      color: 0x86db4a,
+      roughness: 0.58,
+      side: THREE.DoubleSide
+    });
+    applyWaterSway(tallGreenMat, 0.24, 1.2, 'sway-tall-green');
+
+    const tallStemGeo = createStemPlantGeometry(3.35, 14, 0.38, 0.14, 0.22);
+    const tallGreenCount = 34;
+    const tallGreenInst = new THREE.InstancedMesh(tallStemGeo, tallGreenMat, tallGreenCount);
+    for (let i = 0; i < tallGreenCount; i++) {
+      const x = -1.6 + Math.random() * 3.8;
+      const z = -2.95 + Math.random() * 1.75;
+      const y = getSubstrateHeight(x, z) - 0.12;
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(0, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.15);
+      const s = 0.75 + Math.random() * 0.58;
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      tallGreenInst.setMatrixAt(i, dummy.matrix);
+    }
+    greenPlantsGroup.add(tallGreenInst);
+
+    // 10D. Foreground Hairgrass Carpet (헤어글라스)
+    const hairgrassMat = new THREE.MeshStandardMaterial({
+      color: 0x62b935,
+      roughness: 0.7,
+      side: THREE.DoubleSide
+    });
+    applyWaterSway(hairgrassMat, 0.48, 1.85, 'sway-hairgrass');
+
+    // Create a tuft of 5 slender curved grass blades
+    function createHairgrassTuftGeo() {
+      const pos = [];
+      const idx = [];
+      let v = 0;
+      for (let b = 0; b < 5; b++) {
+        const ang = (b / 5) * Math.PI * 2 + Math.random() * 0.5;
+        const lean = 0.14 + Math.random() * 0.18;
+        const h = 0.52 + Math.random() * 0.36;
+        const w = 0.022;
+        const dx = Math.cos(ang);
+        const dz = Math.sin(ang);
+        const px = -dz * w;
+        const pz = dx * w;
+        const ox = dx * 0.04;
+        const oz = dz * 0.04;
+
+        pos.push(
+          ox - px, 0, oz - pz,
+          ox + px, 0, oz + pz,
+          ox + dx * lean * 0.45 - px * 0.6, h * 0.52, oz + dz * lean * 0.45 - pz * 0.6,
+          ox + dx * lean * 0.45 + px * 0.6, h * 0.52, oz + dz * lean * 0.45 + pz * 0.6,
+          ox + dx * lean, h, oz + dz * lean
+        );
+        idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2, v + 2, v + 3, v + 4);
+        v += 5;
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      return g;
+    }
+
+    const hairGeo = createHairgrassTuftGeo();
+    const hairCount = 130;
+    const hairInst = new THREE.InstancedMesh(hairGeo, hairgrassMat, hairCount);
+    for (let i = 0; i < hairCount; i++) {
+      // Planted across front valley, right foreground, and bordering the tan sand
+      let x = -5.4 + Math.random() * 11.4;
+      let z = 0.55 + Math.random() * 2.45;
+      // Keep the cosmetic tan sand patch partly open like the reference photo
+      if (x < -2.3 && z > 2.05) {
+        x += 3.2;
+      }
+      const y = getSubstrateHeight(x, z) - 0.05;
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+      const s = 0.72 + Math.random() * 0.78;
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      hairInst.setMatrixAt(i, dummy.matrix);
+    }
+    greenPlantsGroup.add(hairInst);
+
+    scene.add(greenPlantsGroup);
+    registerClickable(greenPlantsGroup, 'greenPlant');
+
+    // 10E. Right-Back Amber-Green Rotala & Far-Right Deep Crimson Ludwigia (홍접초)
+    const rotalaMat = new THREE.MeshStandardMaterial({
+      color: 0xc27742,
+      roughness: 0.6,
+      side: THREE.DoubleSide
+    });
+    applyWaterSway(rotalaMat, 0.22, 1.32, 'sway-rotala');
+
+    const rotalaGeo = createStemPlantGeometry(3.2, 14, 0.34, 0.14, 0.2);
+    const rotalaCount = 26;
+    const rotalaInst = new THREE.InstancedMesh(rotalaGeo, rotalaMat, rotalaCount);
+    for (let i = 0; i < rotalaCount; i++) {
+      const x = 1.65 + Math.random() * 2.65;
+      const z = -2.85 + Math.random() * 1.9;
+      const y = getSubstrateHeight(x, z) - 0.1;
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(0, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.14);
+      const s = 0.78 + Math.random() * 0.55;
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      rotalaInst.setMatrixAt(i, dummy.matrix);
+    }
+    redPlantsGroup.add(rotalaInst);
+
+    // Far-right lush deep burgundy-crimson red plant bush (signature accent on photo's right!)
+    const crimsonPlantMat = new THREE.MeshStandardMaterial({
+      color: 0xa8213e,
+      roughness: 0.56,
+      metalness: 0.04,
+      side: THREE.DoubleSide
+    });
+    applyWaterSway(crimsonPlantMat, 0.24, 1.38, 'sway-crimson');
+
+    const crimsonGeo = createStemPlantGeometry(2.75, 11, 0.46, 0.24, 0.2);
+    const crimsonCount = 34;
+    const crimsonInst = new THREE.InstancedMesh(crimsonGeo, crimsonPlantMat, crimsonCount);
+    for (let i = 0; i < crimsonCount; i++) {
+      const x = 3.85 + Math.random() * 2.7;
+      const z = -2.1 + Math.random() * 3.55;
+      const y = getSubstrateHeight(x, z) - 0.1;
+      dummy.position.set(x, y, z);
+      dummy.rotation.set((Math.random() - 0.5) * 0.15, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.18);
+      const s = 0.74 + Math.random() * 0.62;
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      crimsonInst.setMatrixAt(i, dummy.matrix);
+    }
+    redPlantsGroup.add(crimsonInst);
+
+    scene.add(redPlantsGroup);
+    registerClickable(redPlantsGroup, 'redPlant');
+
+    // =========================================================================
+    // 11. RISING AIR BUBBLES & FLOATING MICRO-PARTICLES
+    // =========================================================================
+    const bubbleGeo = new THREE.SphereGeometry(1, 12, 10);
+    const bubbleMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe8fbff,
+      emissive: 0x55bbee,
+      emissiveIntensity: 0.25,
+      transparent: true,
+      opacity: 0.52,
+      roughness: 0.05,
+      metalness: 0.1,
+      transmission: 0.45
+    });
+
+    const MAX_BUBBLES = 95;
+    const bubbleInst = new THREE.InstancedMesh(bubbleGeo, bubbleMat, MAX_BUBBLES);
+    scene.add(bubbleInst);
+
+    const bubbleData = [];
+    for (let i = 0; i < MAX_BUBBLES; i++) {
+      const isMainStream = i < 72;
+      bubbleData.push({
+        isMain: isMainStream,
+        x: isMainStream ? 3.55 + (Math.random() - 0.5) * 0.55 : -5.5 + Math.random() * 11.0,
+        y: 1.0 + Math.random() * (TANK.waterY - 1.1),
+        z: isMainStream ? -2.1 + (Math.random() - 0.5) * 0.55 : -2.2 + Math.random() * 4.4,
+        baseR: isMainStream ? 0.025 + Math.random() * 0.055 : 0.015 + Math.random() * 0.025,
+        speed: isMainStream ? 0.85 + Math.random() * 0.95 : 0.35 + Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2,
+        wobble: 0.06 + Math.random() * 0.1
+      });
+    }
+
+    // Invisible clickable hit cylinder over the main bubble column so clicking bubbles is effortless
+    const bubbleHitMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.7, 0.55, 5.4, 12),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
+    );
+    bubbleHitMesh.position.set(3.55, 4.1, -2.1);
+    scene.add(bubbleHitMesh);
+    registerClickable(bubbleHitMesh, 'bubbles');
+
+    // Drifting ambient aquatic micro-particles (subtle depth & water feel)
+    const dustCount = 140;
+    const dustPositions = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      dustPositions[i * 3] = (Math.random() - 0.5) * (TANK.width - 0.6);
+      dustPositions[i * 3 + 1] = 1.0 + Math.random() * (TANK.waterY - 1.2);
+      dustPositions[i * 3 + 2] = (Math.random() - 0.5) * (TANK.depth - 0.6);
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dustMat = new THREE.PointsMaterial({
+      color: 0xdff7ff,
+      size: 0.045,
+      transparent: true,
+      opacity: 0.36,
+      depthWrite: false
+    });
+    const dustPoints = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustPoints);
+
+    // =========================================================================
+    // 12. FISH MODELS (4 SPECIES) + ORGANIC SWIMMING SHADER + AI
+    // =========================================================================
+    // Apply smooth sinusoidal spine & fin swimming undulation along Z (head at +Z, tail at -Z)
+    function applyFishSwimShader(material, swimUniforms, cacheKey) {
+      material.customProgramCacheKey = () => cacheKey;
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = sharedUniforms.uTime;
+        shader.uniforms.uSwimFreq = swimUniforms.uSwimFreq;
+        shader.uniforms.uSwimAmp = swimUniforms.uSwimAmp;
+        shader.uniforms.uPhase = swimUniforms.uPhase;
+        shader.uniforms.uBodyLen = swimUniforms.uBodyLen;
+        shader.vertexShader = `
+          uniform float uTime;
+          uniform float uSwimFreq;
+          uniform float uSwimAmp;
+          uniform float uPhase;
+          uniform float uBodyLen;
+        ` + shader.vertexShader;
+
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+          #include <begin_vertex>
+          // Head at +Z, Tail toward -Z
+          float backDist = clamp((uBodyLen * 0.35 - position.z) / uBodyLen, 0.0, 2.2);
+          float wave = sin(uTime * uSwimFreq - position.z * (5.2 / uBodyLen) + uPhase);
+          transformed.x += wave * uSwimAmp * backDist * backDist;
+          `
+        );
+      };
+    }
+
+    // Helper: sculpted fusiform fish body facing +Z
+    function createFishBodyGeo(length, height, width) {
+      const geo = new THREE.SphereGeometry(0.5, 22, 16);
+      const p = geo.attributes.position;
+      const uvs = geo.attributes.uv;
+      for (let i = 0; i < p.count; i++) {
+        let x = p.getX(i);
+        let y = p.getY(i);
+        let z = p.getZ(i);
+        // Taper rear (-z) more sleekly than nose (+z)
+        const rearTaper = z < 0 ? 1.0 + z * 0.92 : 1.0 - z * 0.3;
+        const rx = x * width * Math.max(0.18, rearTaper);
+        const ry = y * height * Math.max(0.24, rearTaper);
+        const rz = z * length;
+        p.setXYZ(i, rx, ry, rz);
+        // Clean side-projection UV (u=0 at nose +z, u=1 at tail -z; v=1 top, v=0 bottom)
+        const u = 0.5 - z;
+        const v = 0.5 + y;
+        uvs.setXY(i, u, v);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // Helper: curved flat fin from 2D shape extruded into a thin subdivided plane in YZ plane
+    function createFinMesh(shapePoints, material, segs = 12) {
+      const shape = new THREE.Shape();
+      shape.moveTo(shapePoints[0][0], shapePoints[0][1]);
+      for (let i = 1; i < shapePoints.length; i++) {
+        shape.lineTo(shapePoints[i][0], shapePoints[i][1]);
+      }
+      shape.closePath();
+      const geo = new THREE.ShapeGeometry(shape, segs);
+      // Shape is in XY; rotate so X becomes Z (along fish length) and Y stays Y (up/down)
+      geo.rotateY(-Math.PI / 2);
+      // Normalize UVs cleanly
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox;
+      const uv = geo.attributes.uv;
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const z = pos.getZ(i);
+        const y = pos.getY(i);
+        uv.setXY(
+          i,
+          (bb.max.z - z) / Math.max(0.001, bb.max.z - bb.min.z),
+          (y - bb.min.y) / Math.max(0.001, bb.max.y - bb.min.y)
+        );
+      }
+      return new THREE.Mesh(geo, material);
+    }
+
+    const fishList = [];
+
+    function addFishEyes(group, xOff, yOff, zOff, radius, irisColor = 0xddeeff) {
+      const irisMat = new THREE.MeshStandardMaterial({ color: irisColor, roughness: 0.2, metalness: 0.3 });
+      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050507, roughness: 0.05 });
+      [-1, 1].forEach((side) => {
+        const iris = new THREE.Mesh(new THREE.SphereGeometry(radius, 10, 10), irisMat);
+        iris.position.set(side * xOff, yOff, zOff);
+        group.add(iris);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.65, 8, 8), pupilMat);
+        pupil.position.set(side * (xOff + radius * 0.45), yOff, zOff + radius * 0.3);
+        group.add(pupil);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // SPECIES 1: RED HALFMOON BETTA (붉은 하프문 베타) — Star fish from photo!
+    // -------------------------------------------------------------------------
+    function createRedBetta() {
+      const group = new THREE.Group();
+      const swimUniforms = {
+        uSwimFreq: { value: 3.4 },
+        uSwimAmp: { value: 0.14 },
+        uPhase: { value: Math.random() * 10 },
+        uBodyLen: { value: 1.25 }
+      };
+
+      const bodyMat = new THREE.MeshPhysicalMaterial({
+        color: 0xc20f28,
+        emissive: 0x3b030c,
+        emissiveIntensity: 0.35,
+        roughness: 0.32,
+        metalness: 0.18,
+        clearcoat: 0.6
+      });
+      applyFishSwimShader(bodyMat, swimUniforms, 'fish-betta-body');
+
+      const finMat = new THREE.MeshPhysicalMaterial({
+        map: bettaFinTex,
+        color: 0xee1c38,
+        emissive: 0x45040f,
+        emissiveIntensity: 0.32,
+        transparent: true,
+        opacity: 0.86,
+        roughness: 0.35,
+        side: THREE.DoubleSide
+      });
+      applyFishSwimShader(finMat, swimUniforms, 'fish-betta-fin');
+
+      // Sleek muscular Betta body
+      const body = new THREE.Mesh(createFishBodyGeo(1.02, 0.38, 0.24), bodyMat);
+      body.castShadow = true;
+      group.add(body);
+
+      addFishEyes(group, 0.088, 0.045, 0.34, 0.042, 0x3a080f);
+
+      // Luxurious Halfmoon Caudal (Tail) Fin — wide pleated fan!
+      const tailPts = [];
+      tailPts.push([-0.34, 0.06]);
+      for (let i = 0; i <= 14; i++) {
+        const a = Math.PI * 0.52 + (i / 14) * Math.PI * 0.96;
+        const r = 0.72 + Math.sin(i * 1.4) * 0.04;
+        tailPts.push([-0.38 + Math.cos(a) * r, Math.sin(a) * r * 0.92]);
+      }
+      tailPts.push([-0.34, -0.06]);
+      const tailFin = createFinMesh(tailPts, finMat, 14);
+      group.add(tailFin);
+
+      // Flowing Dorsal Fin (top sail)
+      const dorsalPts = [
+        [0.1, 0.14],
+        [0.0, 0.42],
+        [-0.22, 0.62],
+        [-0.5, 0.56],
+        [-0.64, 0.34],
+        [-0.45, 0.12]
+      ];
+      group.add(createFinMesh(dorsalPts, finMat, 10));
+
+      // Sweeping Anal Fin (bottom skirt)
+      const analPts = [
+        [0.16, -0.14],
+        [0.05, -0.44],
+        [-0.18, -0.62],
+        [-0.52, -0.58],
+        [-0.68, -0.34],
+        [-0.44, -0.1]
+      ];
+      group.add(createFinMesh(analPts, finMat, 10));
+
+      // Long graceful Ventral Fins
+      [-1, 1].forEach((side) => {
+        const vFin = createFinMesh(
+          [[0.2, -0.12], [0.14, -0.45], [-0.02, -0.52], [0.06, -0.14]],
+          finMat,
+          6
+        );
+        vFin.position.x = side * 0.04;
+        vFin.rotation.z = side * 0.18;
+        group.add(vFin);
+      });
+
+      // Fluttering translucent Pectoral Fins (animated in JS)
+      const pecMat = new THREE.MeshPhysicalMaterial({
+        color: 0xff5a72,
+        transparent: true,
+        opacity: 0.55,
+        side: THREE.DoubleSide
+      });
+      const pecGeo = new THREE.CircleGeometry(0.16, 10);
+      pecGeo.translate(0.12, 0, 0);
+      const leftPec = new THREE.Mesh(pecGeo, pecMat);
+      leftPec.position.set(0.1, -0.04, 0.16);
+      leftPec.rotation.y = -0.45;
+      group.add(leftPec);
+
+      const rightPec = new THREE.Mesh(pecGeo, pecMat);
+      rightPec.scale.x = -1;
+      rightPec.position.set(-0.1, -0.04, 0.16);
+      rightPec.rotation.y = 0.45;
+      group.add(rightPec);
+
+      // Generous invisible click sphere
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(0.82, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(0, 0, -0.2);
+      group.add(hit);
+
+      // Start upper-right just like the reference image!
+      group.position.set(3.4, 5.45, 0.65);
+      scene.add(group);
+      registerClickable(group, 'betta');
+
+      fishList.push({
+        type: 'betta',
+        group,
+        leftPec,
+        rightPec,
+        swimUniforms,
+        pos: group.position,
+        vel: new THREE.Vector3(-0.5, -0.05, 0.15),
+        target: new THREE.Vector3(1.5, 5.1, 0.4),
+        minSpeed: 0.42,
+        maxSpeed: 0.92,
+        turnSpeed: 1.5,
+        yMin: 2.8,
+        yMax: 6.25,
+        changeTimer: 2.5
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // SPECIES 2: NEON TETRAS (네온 테트라) — School of 6 glowing schooling fish
+    // -------------------------------------------------------------------------
+    function createNeonTetras(count = 6) {
+      for (let i = 0; i < count; i++) {
+        const group = new THREE.Group();
+        const swimUniforms = {
+          uSwimFreq: { value: 9.5 },
+          uSwimAmp: { value: 0.065 },
+          uPhase: { value: i * 1.35 },
+          uBodyLen: { value: 0.56 }
+        };
+
+        const bodyMat = new THREE.MeshStandardMaterial({
+          map: neonTetraTex,
+          emissive: 0x0a566b,
+          emissiveIntensity: 0.42,
+          roughness: 0.28,
+          metalness: 0.35
+        });
+        applyFishSwimShader(bodyMat, swimUniforms, 'fish-tetra-body');
+
+        const finMat = new THREE.MeshBasicMaterial({
+          color: 0xdff6ff,
+          transparent: true,
+          opacity: 0.42,
+          side: THREE.DoubleSide
+        });
+        applyFishSwimShader(finMat, swimUniforms, 'fish-tetra-fin');
+
+        const body = new THREE.Mesh(createFishBodyGeo(0.56, 0.18, 0.11), bodyMat);
+        group.add(body);
+        addFishEyes(group, 0.044, 0.02, 0.19, 0.028, 0x00eeff);
+
+        // Forked tail fin
+        const tail = createFinMesh([
+          [-0.24, 0.03], [-0.42, 0.13], [-0.34, 0.0], [-0.42, -0.13], [-0.24, -0.03]
+        ], finMat, 6);
+        group.add(tail);
+
+        // Dorsal & anal fins
+        group.add(createFinMesh([[0.03, 0.07], [-0.07, 0.18], [-0.14, 0.06]], finMat, 4));
+        group.add(createFinMesh([[-0.06, -0.06], [-0.15, -0.15], [-0.21, -0.05]], finMat, 4));
+
+        // Pectorals
+        const pecGeo = new THREE.CircleGeometry(0.065, 6);
+        pecGeo.translate(0.05, 0, 0);
+        const leftPec = new THREE.Mesh(pecGeo, finMat);
+        leftPec.position.set(0.045, -0.02, 0.08);
+        group.add(leftPec);
+        const rightPec = new THREE.Mesh(pecGeo, finMat);
+        rightPec.scale.x = -1;
+        rightPec.position.set(-0.045, -0.02, 0.08);
+        group.add(rightPec);
+
+        // Clickable hit sphere
+        const hit = new THREE.Mesh(
+          new THREE.SphereGeometry(0.42, 8, 6),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        );
+        group.add(hit);
+
+        group.position.set(
+          -1.8 + (Math.random() - 0.5) * 2.2,
+          3.5 + (Math.random() - 0.5) * 1.1,
+          0.3 + (Math.random() - 0.5) * 1.4
+        );
+        scene.add(group);
+        registerClickable(group, 'tetra');
+
+        fishList.push({
+          type: 'tetra',
+          group,
+          leftPec,
+          rightPec,
+          swimUniforms,
+          pos: group.position,
+          vel: new THREE.Vector3(0.9 + Math.random() * 0.4, (Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 0.3),
+          target: new THREE.Vector3(1.8, 3.8, 0.2),
+          minSpeed: 0.85,
+          maxSpeed: 1.65,
+          turnSpeed: 2.8,
+          yMin: 2.35,
+          yMax: 5.9,
+          changeTimer: 1.0 + Math.random() * 2.5
+        });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SPECIES 3: GOLDEN HONEY GOURAMI (골든 허니 구라미) — 3 graceful golden fish
+    // -------------------------------------------------------------------------
+    function createGoldenGouramis(count = 3) {
+      for (let i = 0; i < count; i++) {
+        const group = new THREE.Group();
+        const swimUniforms = {
+          uSwimFreq: { value: 5.5 },
+          uSwimAmp: { value: 0.085 },
+          uPhase: { value: i * 2.1 + 4.0 },
+          uBodyLen: { value: 0.82 }
+        };
+
+        const bodyMat = new THREE.MeshPhysicalMaterial({
+          color: 0xf5ad2c,
+          emissive: 0x4f2400,
+          emissiveIntensity: 0.25,
+          roughness: 0.28,
+          metalness: 0.22,
+          clearcoat: 0.45
+        });
+        applyFishSwimShader(bodyMat, swimUniforms, 'fish-gourami-body');
+
+        const finMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffc857,
+          transparent: true,
+          opacity: 0.72,
+          roughness: 0.35,
+          side: THREE.DoubleSide
+        });
+        applyFishSwimShader(finMat, swimUniforms, 'fish-gourami-fin');
+
+        // Oval laterally compressed body
+        const body = new THREE.Mesh(createFishBodyGeo(0.78, 0.36, 0.16), bodyMat);
+        body.castShadow = true;
+        group.add(body);
+        addFishEyes(group, 0.062, 0.04, 0.26, 0.036, 0xffdd77);
+
+        // Rounded fan tail
+        group.add(createFinMesh([
+          [-0.32, 0.05], [-0.52, 0.18], [-0.56, 0.0], [-0.52, -0.18], [-0.32, -0.05]
+        ], finMat, 8));
+
+        // Long rounded dorsal & anal fins
+        group.add(createFinMesh([
+          [0.06, 0.14], [-0.08, 0.28], [-0.32, 0.26], [-0.36, 0.1]
+        ], finMat, 8));
+        group.add(createFinMesh([
+          [0.12, -0.14], [-0.05, -0.28], [-0.32, -0.26], [-0.36, -0.09]
+        ], finMat, 8));
+
+        // Iconic delicate Gourami pelvic feelers (더듬이 지느러미)
+        const feelerMat = new THREE.MeshBasicMaterial({ color: 0xffdf8e });
+        [-1, 1].forEach((side) => {
+          const feeler = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.003, 0.42, 5), feelerMat);
+          feeler.position.set(side * 0.04, -0.22, 0.02);
+          feeler.rotation.x = 0.75;
+          feeler.rotation.z = side * 0.15;
+          group.add(feeler);
+        });
+
+        const pecGeo = new THREE.CircleGeometry(0.11, 8);
+        pecGeo.translate(0.09, 0, 0);
+        const leftPec = new THREE.Mesh(pecGeo, finMat);
+        leftPec.position.set(0.075, -0.03, 0.12);
+        group.add(leftPec);
+        const rightPec = new THREE.Mesh(pecGeo, finMat);
+        rightPec.scale.x = -1;
+        rightPec.position.set(-0.075, -0.03, 0.12);
+        group.add(rightPec);
+
+        const hit = new THREE.Mesh(
+          new THREE.SphereGeometry(0.55, 8, 6),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        );
+        group.add(hit);
+
+        group.position.set(
+          -3.6 + i * 2.8,
+          4.2 + (i % 2) * 0.85,
+          -0.6 + i * 0.75
+        );
+        scene.add(group);
+        registerClickable(group, 'gourami');
+
+        fishList.push({
+          type: 'gourami',
+          group,
+          leftPec,
+          rightPec,
+          swimUniforms,
+          pos: group.position,
+          vel: new THREE.Vector3((i % 2 === 0 ? 1 : -1) * 0.6, 0, 0.2),
+          target: new THREE.Vector3((Math.random() - 0.5) * 9, 4.3, (Math.random() - 0.5) * 3.5),
+          minSpeed: 0.45,
+          maxSpeed: 1.0,
+          turnSpeed: 1.8,
+          yMin: 2.6,
+          yMax: 6.1,
+          changeTimer: 2.0 + Math.random() * 3.0
+        });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SPECIES 4: PANDA CORYDORAS (팬더 코리도라스) — 3 bottom-dwelling catfish
+    // -------------------------------------------------------------------------
+    function createPandaCorydoras(count = 3) {
+      for (let i = 0; i < count; i++) {
+        const group = new THREE.Group();
+        const swimUniforms = {
+          uSwimFreq: { value: 11.0 },
+          uSwimAmp: { value: 0.06 },
+          uPhase: { value: i * 1.9 + 8.0 },
+          uBodyLen: { value: 0.62 }
+        };
+
+        const bodyMat = new THREE.MeshStandardMaterial({
+          map: coryTex,
+          roughness: 0.42,
+          metalness: 0.05
+        });
+        applyFishSwimShader(bodyMat, swimUniforms, 'fish-cory-body');
+
+        const blackFinMat = new THREE.MeshStandardMaterial({
+          color: 0x191a20,
+          roughness: 0.45,
+          side: THREE.DoubleSide
+        });
+        applyFishSwimShader(blackFinMat, swimUniforms, 'fish-cory-bfin');
+
+        const clearFinMat = new THREE.MeshBasicMaterial({
+          color: 0xe8dec8,
+          transparent: true,
+          opacity: 0.52,
+          side: THREE.DoubleSide
+        });
+        applyFishSwimShader(clearFinMat, swimUniforms, 'fish-cory-cfin');
+
+        // Plump bottom-flatter body
+        const body = new THREE.Mesh(createFishBodyGeo(0.62, 0.25, 0.22), bodyMat);
+        body.castShadow = true;
+        group.add(body);
+        addFishEyes(group, 0.078, 0.035, 0.18, 0.028, 0x2a2a30);
+
+        // Signature black dorsal fin!
+        group.add(createFinMesh([[0.06, 0.1], [-0.04, 0.27], [-0.14, 0.09]], blackFinMat, 6));
+        // Forked translucent tail
+        group.add(createFinMesh([
+          [-0.26, 0.04], [-0.45, 0.16], [-0.36, 0.0], [-0.45, -0.16], [-0.26, -0.04]
+        ], clearFinMat, 6));
+
+        // Cute tiny barbels (whiskers) at snout
+        const barbelMat = new THREE.MeshBasicMaterial({ color: 0x9b8c76 });
+        [-1, 1].forEach((side) => {
+          const b = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.002, 0.1, 4), barbelMat);
+          b.position.set(side * 0.04, -0.06, 0.31);
+          b.rotation.x = 0.7;
+          b.rotation.z = side * -0.45;
+          group.add(b);
+        });
+
+        const pecGeo = new THREE.CircleGeometry(0.095, 7);
+        pecGeo.translate(0.075, 0, 0);
+        const leftPec = new THREE.Mesh(pecGeo, clearFinMat);
+        leftPec.position.set(0.09, -0.05, 0.08);
+        leftPec.rotation.x = 0.45;
+        group.add(leftPec);
+        const rightPec = new THREE.Mesh(pecGeo, clearFinMat);
+        rightPec.scale.x = -1;
+        rightPec.position.set(-0.09, -0.05, 0.08);
+        rightPec.rotation.x = 0.45;
+        group.add(rightPec);
+
+        const hit = new THREE.Mesh(
+          new THREE.SphereGeometry(0.45, 8, 6),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        );
+        group.add(hit);
+
+        const sx = -2.2 + i * 2.0;
+        const sz = 1.65 + (i % 2) * 0.55;
+        const sy = getSubstrateHeight(sx, sz) + 0.38;
+        group.position.set(sx, sy, sz);
+        scene.add(group);
+        registerClickable(group, 'cory');
+
+        fishList.push({
+          type: 'cory',
+          group,
+          leftPec,
+          rightPec,
+          swimUniforms,
+          pos: group.position,
+          vel: new THREE.Vector3(0.65, 0, 0.1),
+          target: new THREE.Vector3((Math.random() - 0.5) * 8, 1.3, 1.8),
+          minSpeed: 0.4,
+          maxSpeed: 1.05,
+          turnSpeed: 2.6,
+          yMin: 0.9,
+          yMax: 2.35,
+          changeTimer: 1.5 + Math.random() * 2.5
+        });
+      }
+    }
+
+    createRedBetta();
+    createNeonTetras(6);
+    createGoldenGouramis(3);
+    createPandaCorydoras(3);
+
+    // =========================================================================
+    // 13. LIGHTING PRESETS & CONTROLS LOGIC
+    // =========================================================================
+    const PRESETS = {
+      daylight: {
+        brightness: 105,
+        temp: 52,
+        bgColor: 0x0c161f,
+        fogColor: 0x162b38,
+        backTop: 0xf1f5fa,
+        backBottom: 0xdedbe8,
+        backInt: 0.88,
+        hemiSky: 0xdff5ff,
+        hemiGround: 0x263528,
+        waterColor: 0xa2e4ff,
+        rayColor: 0xd9f6ff,
+        rayAlpha: 0.085,
+        causticInt: 0.23
+      },
+      sunset: {
+        brightness: 98,
+        temp: 16,
+        bgColor: 0x170e12,
+        fogColor: 0x2e1a1a,
+        backTop: 0xffba85,
+        backBottom: 0x8b4d78,
+        backInt: 0.85,
+        hemiSky: 0xffcca0,
+        hemiGround: 0x331c15,
+        waterColor: 0xffb380,
+        rayColor: 0xffc694,
+        rayAlpha: 0.1,
+        causticInt: 0.25
+      },
+      moonlight: {
+        brightness: 55,
+        temp: 94,
+        bgColor: 0x040914,
+        fogColor: 0x081529,
+        backTop: 0x264b8c,
+        backBottom: 0x0b1630,
+        backInt: 0.72,
+        hemiSky: 0x5c96ff,
+        hemiGround: 0x0c182c,
+        waterColor: 0x4588ff,
+        rayColor: 0x6ea8ff,
+        rayAlpha: 0.095,
+        causticInt: 0.19
+      },
+      emerald: {
+        brightness: 92,
+        temp: 68,
+        bgColor: 0x051414,
+        fogColor: 0x0c2c2a,
+        backTop: 0x9ef5e2,
+        backBottom: 0x1c5957,
+        backInt: 0.8,
+        hemiSky: 0x8ef5dc,
+        hemiGround: 0x123026,
+        waterColor: 0x56ebcb,
+        rayColor: 0x7efce0,
+        rayAlpha: 0.1,
+        causticInt: 0.26
+      }
+    };
+
+    const lightState = {
+      preset: 'daylight',
+      brightness: 105,
+      temp: 52,
+      bubbleRate: 1.0
+    };
+
+    const brightnessSlider = document.getElementById('brightness-slider');
+    const tempSlider = document.getElementById('temp-slider');
+    const bubbleSlider = document.getElementById('bubble-slider');
+    const brightnessVal = document.getElementById('brightness-val');
+    const tempVal = document.getElementById('temp-val');
+    const bubbleVal = document.getElementById('bubble-val');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+
+    function tempToColor(t01) {
+      // 0 = warm 2700K amber, 0.5 = crisp 6500K white, 1.0 = cool 12000K ice blue
+      const warm = new THREE.Color(0xffb46e);
+      const neutral = new THREE.Color(0xfffbf5);
+      const cool = new THREE.Color(0x78beff);
+      if (t01 < 0.5) {
+        return warm.clone().lerp(neutral, t01 * 2.0);
+      }
+      return neutral.clone().lerp(cool, (t01 - 0.5) * 2.0);
+    }
+
+    function applyLighting() {
+      const p = PRESETS[lightState.preset];
+      const bFactor = lightState.brightness / 100;
+      const t01 = lightState.temp / 100;
+      const tempCol = tempToColor(t01);
+
+      scene.background.setHex(p.bgColor);
+      scene.fog.color.setHex(p.fogColor);
+
+      mainLight.color.copy(tempCol);
+      mainLight.intensity = 2.15 * bFactor;
+
+      frontFillLight.color.copy(tempCol).lerp(new THREE.Color(0xffffff), 0.35);
+      frontFillLight.intensity = 0.62 * bFactor;
+
+      hemiLight.color.setHex(p.hemiSky).lerp(tempCol, 0.35);
+      hemiLight.groundColor.setHex(p.hemiGround);
+      hemiLight.intensity = 0.88 * Math.max(0.35, bFactor);
+
+      causticLight1.color.setHex(p.waterColor).lerp(tempCol, 0.3);
+      causticLight2.color.copy(tempCol);
+
+      ledStripMat.color.copy(tempCol).multiplyScalar(Math.min(1.25, 0.45 + bFactor * 0.7));
+
+      backPanelMat.uniforms.uTopColor.value.setHex(p.backTop).lerp(tempCol, 0.25);
+      backPanelMat.uniforms.uBottomColor.value.setHex(p.backBottom);
+      backPanelMat.uniforms.uIntensity.value = p.backInt * (0.35 + bFactor * 0.65);
+
+      waterSurfaceMat.uniforms.uColor.value.setHex(p.waterColor).lerp(tempCol, 0.2);
+      rayMat.uniforms.uColor.value.setHex(p.rayColor).lerp(tempCol, 0.3);
+      rayMat.uniforms.uAlpha.value = p.rayAlpha * bFactor;
+
+      causticOverlayMat.uniforms.uColor.value.setHex(p.waterColor).lerp(tempCol, 0.3);
+      causticOverlayMat.uniforms.uIntensity.value = p.causticInt * bFactor;
+
+      // Update UI labels
+      brightnessVal.textContent = `${Math.round(lightState.brightness)}%`;
+      const kelvin = Math.round(2700 + t01 * 9300);
+      tempVal.textContent = `${kelvin}K`;
+      bubbleVal.textContent = `${Math.round(lightState.bubbleRate * 100)}%`;
+    }
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        lightState.preset = key;
+        lightState.brightness = PRESETS[key].brightness;
+        lightState.temp = PRESETS[key].temp;
+        brightnessSlider.value = lightState.brightness;
+        tempSlider.value = lightState.temp;
+        presetButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        applyLighting();
+      });
+    });
+
+    brightnessSlider.addEventListener('input', () => {
+      lightState.brightness = Number(brightnessSlider.value);
+      applyLighting();
+    });
+
+    tempSlider.addEventListener('input', () => {
+      lightState.temp = Number(tempSlider.value);
+      applyLighting();
+    });
+
+    bubbleSlider.addEventListener('input', () => {
+      lightState.bubbleRate = Number(bubbleSlider.value) / 100;
+      bubbleVal.textContent = `${Math.round(lightState.bubbleRate * 100)}%`;
+    });
+
+    // Toggle control panel
+    const togglePanelBtn = document.getElementById('toggle-panel-btn');
+    const controlPanel = document.getElementById('control-panel');
+    togglePanelBtn.addEventListener('click', () => {
+      controlPanel.classList.toggle('collapsed');
+    });
+
+    // Reset camera
+    document.getElementById('reset-cam-btn').addEventListener('click', () => {
+      camera.position.copy(DEFAULT_CAM_POS);
+      controls.target.copy(DEFAULT_CAM_TARGET);
+      controls.update();
+    });
+
+    applyLighting();
+
+    // =========================================================================
+    // 14. INTERACTION: RAYCASTING, HOVER TOOLTIP & QUOTES MODAL
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const hoverTooltip = document.getElementById('hover-tooltip');
+    const guidePill = document.getElementById('guide-pill');
+    const quoteCard = document.getElementById('quote-card');
+    const quoteTag = document.getElementById('quote-tag');
+    const quoteText = document.getElementById('quote-text');
+    const quoteAuthor = document.getElementById('quote-author');
+    const quoteCloseBtn = document.getElementById('quote-close');
+    const quoteNextBtn = document.getElementById('quote-next-btn');
+
+    let currentQuoteKey = null;
+    const quoteIndexMap = {};
+
+    function showQuote(key) {
+      const entry = QUOTE_DATA[key];
+      if (!entry) return;
+      currentQuoteKey = key;
+      if (quoteIndexMap[key] === undefined) {
+        quoteIndexMap[key] = 0;
+      } else {
+        quoteIndexMap[key] = (quoteIndexMap[key] + 1) % entry.quotes.length;
+      }
+      const q = entry.quotes[quoteIndexMap[key]];
+      quoteTag.textContent = `${entry.icon} ${entry.name}`;
+      quoteText.textContent = q.text;
+      quoteAuthor.textContent = q.author;
+      quoteCard.classList.add('visible');
+      guidePill.classList.add('hidden');
+    }
+
+    function hideQuote() {
+      quoteCard.classList.remove('visible');
+      guidePill.classList.remove('hidden');
+    }
+
+    quoteCloseBtn.addEventListener('click', hideQuote);
+    quoteNextBtn.addEventListener('click', () => {
+      if (currentQuoteKey) showQuote(currentQuoteKey);
+    });
+
+    document.getElementById('random-quote-btn').addEventListener('click', () => {
+      const keys = Object.keys(QUOTE_DATA);
+      const randomKey = keys[Math.floor(Math.random() * keys.length)];
+      showQuote(randomKey);
+    });
+
+    let pointerDownPos = { x: 0, y: 0 };
+    let isDragging = false;
+
+    function hitTest(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableObjects, false);
+      if (hits.length > 0) {
+        // Prioritize fish & duck over background rocks/substrate when overlapping closely
+        for (const h of hits) {
+          const k = h.object.userData.quoteKey;
+          if (k === 'betta' || k === 'tetra' || k === 'gourami' || k === 'cory' || k === 'duck') {
+            return k;
+          }
+        }
+        return hits[0].object.userData.quoteKey || null;
+      }
+      return null;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos.x = e.clientX;
+      pointerDownPos.y = e.clientY;
+      isDragging = false;
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (e.buttons > 0) {
+        const dx = e.clientX - pointerDownPos.x;
+        const dy = e.clientY - pointerDownPos.y;
+        if (dx * dx + dy * dy > 25) isDragging = true;
+        hoverTooltip.classList.remove('visible');
+        return;
+      }
+      const key = hitTest(e.clientX, e.clientY);
+      if (key && QUOTE_DATA[key]) {
+        const entry = QUOTE_DATA[key];
+        renderer.domElement.style.cursor = 'pointer';
+        hoverTooltip.innerHTML = `${entry.icon} ${entry.name}<span class="hint">클릭</span>`;
+        hoverTooltip.style.left = `${e.clientX}px`;
+        hoverTooltip.style.top = `${e.clientY}px`;
+        hoverTooltip.classList.add('visible');
+      } else {
+        renderer.domElement.style.cursor = 'grab';
+        hoverTooltip.classList.remove('visible');
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (isDragging) return;
+      const dx = e.clientX - pointerDownPos.x;
+      const dy = e.clientY - pointerDownPos.y;
+      if (dx * dx + dy * dy > 36) return;
+
+      const key = hitTest(e.clientX, e.clientY);
+      if (key) {
+        showQuote(key);
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerleave', () => {
+      hoverTooltip.classList.remove('visible');
+    });
+
+    // =========================================================================
+    // 15. ANIMATION LOOP (FISH AI, BUBBLES, CAUSTICS, WATER)
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const tmpVec = new THREE.Vector3();
+    const desiredDir = new THREE.Vector3();
+    const steer = new THREE.Vector3();
+    const lookMat = new THREE.Matrix4();
+    const targetQuat = new THREE.Quaternion();
+    const upVec = new THREE.Vector3(0, 1, 0);
+    const bubbleDummy = new THREE.Object3D();
+
+    // Shared moving school target for Neon Tetras
+    const tetraSchoolTarget = new THREE.Vector3(1.5, 4.0, 0.3);
+    let tetraTargetTimer = 3.0;
+
+    function updateFish(dt, elapsed) {
+      // Update schooling destination for Neon Tetras
+      tetraTargetTimer -= dt;
+      if (tetraTargetTimer <= 0) {
+        tetraTargetTimer = 3.5 + Math.random() * 3.5;
+        tetraSchoolTarget.set(
+          -4.5 + Math.random() * 9.0,
+          2.9 + Math.random() * 2.6,
+          -1.8 + Math.random() * 3.6
+        );
+      }
+
+      const tetras = fishList.filter((f) => f.type === 'tetra');
+
+      for (const f of fishList) {
+        f.changeTimer -= dt;
+        if (f.changeTimer <= 0) {
+          f.changeTimer = (f.type === 'betta' ? 3.5 : 2.2) + Math.random() * 3.5;
+          if (f.type === 'cory') {
+            const tx = -5.2 + Math.random() * 10.4;
+            const tz = -1.6 + Math.random() * 4.2;
+            const ty = getSubstrateHeight(tx, tz) + 0.35 + Math.random() * 0.65;
+            f.target.set(tx, ty, tz);
+          } else if (f.type === 'betta') {
+            f.target.set(
+              -3.5 + Math.random() * 8.8,
+              3.5 + Math.random() * 2.55,
+              -1.6 + Math.random() * 3.4
+            );
+          } else {
+            f.target.set(
+              -5.2 + Math.random() * 10.4,
+              f.yMin + Math.random() * (f.yMax - f.yMin),
+              -2.1 + Math.random() * 4.2
+            );
+          }
+        }
+
+        steer.set(0, 0, 0);
+
+        if (f.type === 'tetra') {
+          // Boids schooling: cohesion + alignment + separation + gentle goal seeking
+          const coh = new THREE.Vector3();
+          const ali = new THREE.Vector3();
+          const sep = new THREE.Vector3();
+          let neighbors = 0;
+
+          for (const other of tetras) {
+            if (other === f) continue;
+            const d = f.pos.distanceTo(other.pos);
+            if (d < 2.6) {
+              coh.add(other.pos);
+              ali.add(other.vel);
+              neighbors++;
+            }
+            if (d < 0.72 && d > 0.001) {
+              tmpVec.subVectors(f.pos, other.pos).normalize().divideScalar(d);
+              sep.add(tmpVec);
+            }
+          }
+          if (neighbors > 0) {
+            coh.divideScalar(neighbors).sub(f.pos).multiplyScalar(0.55);
+            ali.divideScalar(neighbors).normalize().multiplyScalar(0.7);
+            steer.add(coh).add(ali);
+          }
+          steer.add(sep.multiplyScalar(1.15));
+
+          // Move toward shared school goal
+          tmpVec.subVectors(tetraSchoolTarget, f.pos);
+          if (tmpVec.lengthSq() > 0.3) {
+            steer.add(tmpVec.normalize().multiplyScalar(0.85));
+          }
+        } else {
+          // Individual graceful wandering
+          tmpVec.subVectors(f.target, f.pos);
+          const dist = tmpVec.length();
+          if (dist < 0.75) {
+            f.changeTimer = Math.min(f.changeTimer, 0.25);
+          }
+          steer.add(tmpVec.normalize().multiplyScalar(1.0));
+        }
+
+        // Soft tank glass boundary repulsion
+        const marginX = TANK.width / 2 - 1.1;
+        const marginZ = TANK.depth / 2 - 0.95;
+        if (f.pos.x > marginX) steer.x -= (f.pos.x - marginX) * 3.2;
+        if (f.pos.x < -marginX) steer.x -= (f.pos.x + marginX) * 3.2;
+        if (f.pos.z > marginZ) steer.z -= (f.pos.z - marginZ) * 3.2;
+        if (f.pos.z < -marginZ) steer.z -= (f.pos.z + marginZ) * 3.2;
+
+        // Vertical water surface & substrate avoidance
+        const floorY = getSubstrateHeight(f.pos.x, f.pos.z) + (f.type === 'cory' ? 0.3 : 0.75);
+        const minAllowedY = Math.max(f.yMin, floorY);
+        if (f.pos.y < minAllowedY) steer.y += (minAllowedY - f.pos.y) * 4.2;
+        if (f.pos.y > f.yMax) steer.y -= (f.pos.y - f.yMax) * 3.8;
+
+        // Gentle rock & driftwood obstacle avoidance
+        for (const obs of obstacles) {
+          tmpVec.subVectors(f.pos, obs.pos);
+          const d = tmpVec.length();
+          const safeR = obs.radius + (f.type === 'betta' ? 0.6 : 0.35);
+          if (d < safeR && d > 0.01) {
+            steer.add(tmpVec.normalize().multiplyScalar((safeR - d) * 4.5));
+          }
+        }
+
+        // Apply steering smoothly
+        f.vel.addScaledVector(steer, dt * f.turnSpeed);
+
+        // Clamp speed
+        const speed = f.vel.length();
+        const clampedSpeed = THREE.MathUtils.clamp(speed, f.minSpeed, f.maxSpeed);
+        if (speed > 0.001) {
+          f.vel.multiplyScalar(clampedSpeed / speed);
+        }
+
+        // Keep pitch realistic (fish don't dive vertically too sharply)
+        f.vel.y = THREE.MathUtils.clamp(f.vel.y, -clampedSpeed * 0.45, clampedSpeed * 0.45);
+
+        // Advance position
+        f.pos.addScaledVector(f.vel, dt);
+
+        // Hard clamp inside tank glass
+        f.pos.x = THREE.MathUtils.clamp(f.pos.x, -TANK.width / 2 + 0.55, TANK.width / 2 - 0.55);
+        f.pos.z = THREE.MathUtils.clamp(f.pos.z, -TANK.depth / 2 + 0.55, TANK.depth / 2 - 0.55);
+        f.pos.y = THREE.MathUtils.clamp(f.pos.y, floorY - 0.08, TANK.waterY - 0.45);
+
+        // Orient fish smoothly along velocity (+Z forward)
+        desiredDir.copy(f.vel).normalize();
+        lookMat.lookAt(desiredDir, new THREE.Vector3(0, 0, 0), upVec);
+        targetQuat.setFromRotationMatrix(lookMat);
+        f.group.quaternion.slerp(targetQuat, Math.min(1.0, dt * 4.8));
+
+        // Tie tail wave speed & pectoral flutter to live swimming speed
+        const speedRatio = (clampedSpeed - f.minSpeed) / Math.max(0.01, f.maxSpeed - f.minSpeed);
+        if (f.type === 'betta') {
+          f.swimUniforms.uSwimFreq.value = 2.8 + speedRatio * 2.4;
+          f.swimUniforms.uSwimAmp.value = 0.12 + speedRatio * 0.06;
+        } else if (f.type === 'tetra') {
+          f.swimUniforms.uSwimFreq.value = 8.5 + speedRatio * 4.5;
+        } else if (f.type === 'gourami') {
+          f.swimUniforms.uSwimFreq.value = 4.8 + speedRatio * 2.5;
+        } else {
+          f.swimUniforms.uSwimFreq.value = 9.5 + speedRatio * 4.0;
+        }
+
+        // Gentle pectoral fin fluttering
+        const pecFlutter = Math.sin(elapsed * (f.type === 'betta' ? 5.2 : 9.5) + f.swimUniforms.uPhase.value) * 0.35;
+        f.leftPec.rotation.y = -0.45 + pecFlutter;
+        f.rightPec.rotation.y = 0.45 - pecFlutter;
+      }
+    }
+
+    function updateBubbles(dt, elapsed) {
+      const activeCount = Math.round(MAX_BUBBLES * Math.min(1.0, lightState.bubbleRate));
+      const speedMult = 0.75 + lightState.bubbleRate * 0.35;
+
+      for (let i = 0; i < MAX_BUBBLES; i++) {
+        const b = bubbleData[i];
+        if (i >= activeCount || lightState.bubbleRate <= 0.01) {
+          bubbleDummy.scale.set(0, 0, 0);
+          bubbleDummy.updateMatrix();
+          bubbleInst.setMatrixAt(i, bubbleDummy.matrix);
+          continue;
+        }
+
+        b.y += b.speed * speedMult * dt;
+        if (b.y >= TANK.waterY - 0.06) {
+          b.y = b.isMain ? 1.1 + Math.random() * 0.45 : 1.0 + Math.random() * 1.4;
+          b.x = b.isMain ? 3.55 + (Math.random() - 0.5) * 0.45 : -5.5 + Math.random() * 11.0;
+          b.z = b.isMain ? -2.1 + (Math.random() - 0.5) * 0.45 : -2.2 + Math.random() * 4.4;
+        }
+
+        const heightProgress = (b.y - 1.0) / (TANK.waterY - 1.0);
+        const wx = b.x + Math.sin(elapsed * 3.2 + b.phase + b.y * 1.8) * b.wobble * (0.4 + heightProgress);
+        const wz = b.z + Math.cos(elapsed * 2.7 + b.phase + b.y * 1.5) * b.wobble * (0.4 + heightProgress);
+        const r = b.baseR * (0.82 + heightProgress * 0.52);
+
+        bubbleDummy.position.set(wx, b.y, wz);
+        bubbleDummy.scale.set(r, r * 0.9, r);
+        bubbleDummy.updateMatrix();
+        bubbleInst.setMatrixAt(i, bubbleDummy.matrix);
+      }
+      bubbleInst.instanceMatrix.needsUpdate = true;
+    }
+
+    function updateDust(dt, elapsed) {
+      const pos = dustGeo.attributes.position;
+      for (let i = 0; i < dustCount; i++) {
+        let x = pos.getX(i) + Math.sin(elapsed * 0.4 + i) * 0.03 * dt;
+        let y = pos.getY(i) + Math.cos(elapsed * 0.35 + i * 1.3) * 0.025 * dt;
+        if (x > TANK.width / 2 - 0.3) x = -TANK.width / 2 + 0.3;
+        if (x < -TANK.width / 2 + 0.3) x = TANK.width / 2 - 0.3;
+        if (y > TANK.waterY - 0.2) y = 1.2;
+        if (y < 1.0) y = TANK.waterY - 0.3;
+        pos.setXY(i, x, y);
+      }
+      pos.needsUpdate = true;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+      sharedUniforms.uTime.value = elapsed;
+
+      // Shimmer underwater caustic point lights
+      const bFactor = lightState.brightness / 100;
+      causticLight1.position.x = -2.8 + Math.sin(elapsed * 0.75) * 1.4;
+      causticLight1.intensity = (1.1 + Math.sin(elapsed * 2.3) * 0.28) * bFactor;
+      causticLight2.position.x = 3.0 + Math.cos(elapsed * 0.65) * 1.3;
+      causticLight2.intensity = (1.0 + Math.cos(elapsed * 2.1) * 0.25) * bFactor;
+
+      // Subtle charming bob of the yellow duck? Keep it firmly perched on the rock, just a tiny tilt shimmer
+      duckGroup.rotation.z = Math.sin(elapsed * 1.1) * 0.015;
+
+      updateFish(dt, elapsed);
+      updateBubbles(dt, elapsed);
+      updateDust(dt, elapsed);
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Resize handling
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Start experience & fade out loader
+    animate();
+    requestAnimationFrame(() => {
+      const loader = document.getElementById('loading-screen');
+      if (loader) {
+        loader.classList.add('fade-out');
+        setTimeout(() => loader.remove(), 650);
+      }
+    });
+  </script>
+</body>
+</html>
