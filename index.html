@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AquaGarden Bench</title>
-<meta name="description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물네 개를 골라 실행하고 비교합니다.">
+<meta name="description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물여섯 개를 골라 실행하고 비교합니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://outliner-coach.github.io/aquagarden-bench/">
 <meta property="og:title" content="AquaGarden Bench">
-<meta property="og:description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물네 개를 골라 실행하고 비교합니다.">
+<meta property="og:description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물여섯 개를 골라 실행하고 비교합니다.">
 <meta property="og:image" content="https://outliner-coach.github.io/aquagarden-bench/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -367,9 +367,9 @@ td.mark{text-align:center}
   <header class="head">
     <div class="brand">
       <h1>AquaGarden <em>Bench</em></h1>
-      <p>같은 핵심 요구사항, 스물네 번의 시도. 브라우저만으로 도는 3D 수족관.</p>
+      <p>같은 핵심 요구사항, 스물여섯 번의 시도. 브라우저만으로 도는 3D 수족관.</p>
     </div>
-    <p class="tally"><b id="tallyN">24</b> builds &nbsp;·&nbsp; <b id="tallySpan">16</b> months &nbsp;·&nbsp; <b>2</b> prompt variants</p>
+    <p class="tally"><b id="tallyN">26</b> builds &nbsp;·&nbsp; <b id="tallySpan">16</b> months &nbsp;·&nbsp; <b>2</b> prompt variants</p>
     <div class="seg" role="tablist" aria-label="보기 전환">
       <button role="tab" id="tabHome" aria-selected="true" aria-controls="paneHome">소개</button>
       <button role="tab" id="tabTank" aria-selected="false" aria-controls="paneTank">수조</button>
@@ -398,7 +398,7 @@ td.mark{text-align:center}
             <button class="btn" type="button" data-go="brief">프롬프트 전문</button>
           </div>
           <p class="facts">
-            <span><b id="homeN">24</b> builds</span>
+            <span><b id="homeN">26</b> builds</span>
             <span><b>3D</b> · WebGL</span>
             <span><b>1</b> 공통 요구사항</span>
             <span><b>2</b> 참고 사진</span>
@@ -777,6 +777,24 @@ const VERSIONS = [
     build:{label:"원 프롬프트 · 단일 응답",tone:"one",detail:"Gemini API generateContent(v1beta)를 직접 호출해 공통 원문과 참고 사진만 한 번 보내고, 응답의 HTML 코드 블록을 <b>한 글자도 고치지 않고</b> 수록했습니다. 도구·브라우저·파일 접근이 없는 대화 1회 단일 응답이고, 원프롬프트 뒤에 짧은 제출 형식 두 줄만 덧붙였습니다. 첫 시도는 생각 단계를 xhigh로 올렸다가 생각 15,048 + 출력 50,488 토큰이 출력 한도 65,536에 닿아 HTML이 잘렸습니다(잘린 결과는 버렸습니다). 두 번째 시도에서 모델 기본값 high로 낮춰 다시 받았고(생각 7,624 + 출력 41,122 토큰, 출력 한도 65,536, 306초, finishReason STOP) 이것이 수록본입니다. 제작 중 검증은 없고, 갤러리에 넣은 뒤 별도로 Chrome에서 렌더링과 조명 조절, 클릭 명언을 확인했습니다(제작자가 확인한 것이 아닙니다)."},
     req:{sp:4,fish:13,light:2,quote:1},
     f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:1,tube:1,boids:1}
+  },
+  {
+    slug:"claude-opus-5-6", name:"Claude Opus 5.6", tool:"Claude Code 서브에이전트 · high", date:"2026-12-23", released:"2026-12-21",
+    repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/claude-opus-5-6/index.html",
+    bytes:95789, lines:890, three:"0.180.0", cdn:"jsDelivr",
+    note:"5종 30마리(베타 1, 네온테트라 16, 엔젤피시 3, 구피 6, 코리도라스 4)와 체리새우 5마리. 조명 프리셋 4종(아침·한낮·노을·달밤)과 밝기·색온도·빛 방향·물결 빛·배경 빛·무드 색 5개·켜기/끄기·하루 순환, 18개 분류 명언 61개, 먹이 주기를 제공합니다. 코스틱은 매 프레임 그린 텍스처를 주광에 곱하고, 네온테트라는 분리·정렬·결속을 이웃과 계산합니다. 톤매핑은 ACES 가 아니라 NeutralToneMapping 이고, 유목은 TubeGeometry 가 아니라 직접 만든 관 메시입니다. 프레임당 약 280만 삼각형이라 저사양에서는 느릴 수 있습니다(제작자 측정).",
+    build:{label:"원 프롬프트 + 실행 검증",tone:"one",detail:"Claude Opus 5.6을 서브에이전트로 호출해 공통 원문과 참고 사진만 제공했습니다. 다른 버전 코드를 보지 않고 구현했고, advisor 와 다른 모델은 쓰지 않았습니다. 독립된 헤드리스 크롬(Playwright)으로 찍은 스크린샷을 참고 사진과 대조해 5회 보정했고, 화면이 검게 덮이던 NaN 오류를 1회 수정했습니다. effort 는 호출에서 지정하지 않았고, 실행 기록에서 high 로 확인했습니다. 앞선 첫 실행은 제작자가 advisor 도구(Claude Fable 5.2)를 불러 코드를 쓰기 전에 중단하고 버렸으며, 수록본은 advisor 를 금지한 새 실행입니다. 무수정 단일 응답 측정은 아닙니다."},
+    req:{sp:5,fish:30,light:2,quote:1},
+    f:{shader:1,instancing:1,caustics:1,shadow:1,aces:0,fog:1,tube:0,boids:1}
+  },
+  {
+    slug:"claude-sonnet-5-6", name:"Claude Sonnet 5.6", tool:"Claude Code 서브에이전트 · high", date:"2026-12-23", released:"2026-12-21",
+    repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/claude-sonnet-5-6/index.html",
+    bytes:95442, lines:1671, three:"0.170.0", cdn:"jsDelivr",
+    note:"5종 36마리(베타 1, 네온테트라 22, 구피 7, 코리도라스 4, 노랑 복어 2)와 새우 4마리. 조명 프리셋 4종(아침·한낮·노을·달빛)과 밝기·색온도·색 조명·색 조명 세기·빛 방향·빛줄기·물결 무늬 빛·뒷배경 밝기·켜기/끄기·하루 흐름 자동 재생, 12개 분류 명언 54개를 제공합니다. 네온테트라는 이웃과 분리·속도 맞춤(정렬)을 계산하고 결속은 공통 목표점으로 대신합니다. 안개는 three.js Fog 가 아니라 셰이더의 깊이별 물색이라 기법 표에서는 제외했고, 유목은 직접 만든 관 메시입니다.",
+    build:{label:"원 프롬프트 + 실행 검증",tone:"one",detail:"Claude Sonnet 5.6을 서브에이전트로 호출해 공통 원문과 참고 사진만 제공했습니다. 다른 버전 코드를 보지 않고 구현했고, advisor 와 다른 모델은 쓰지 않았습니다. 독립된 헤드리스 크롬(Playwright)으로 찍은 스크린샷을 참고 사진과 대조해 10회 보정했습니다. effort 는 호출에서 high 로 지정했습니다. 처음에는 effort 를 지정하지 않고(실제 medium) 만들었으나 Claude Opus 5.6 과 effort 를 맞추려고 high 로 새로 만들었고, medium 결과물은 수록하지 않았습니다. 무수정 단일 응답 측정은 아닙니다."},
+    req:{sp:5,fish:36,light:2,quote:1},
+    f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:0,tube:0,boids:1}
   }
 ];
 
