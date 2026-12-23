@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AquaGarden Bench</title>
-<meta name="description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물여섯 개를 골라 실행하고 비교합니다.">
+<meta name="description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물일곱 개를 골라 실행하고 비교합니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://outliner-coach.github.io/aquagarden-bench/">
 <meta property="og:title" content="AquaGarden Bench">
-<meta property="og:description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물여섯 개를 골라 실행하고 비교합니다.">
+<meta property="og:description" content="같은 핵심 요구사항으로 여러 AI 모델이 만든 브라우저 3D 수족관 스물일곱 개를 골라 실행하고 비교합니다.">
 <meta property="og:image" content="https://outliner-coach.github.io/aquagarden-bench/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -367,9 +367,9 @@ td.mark{text-align:center}
   <header class="head">
     <div class="brand">
       <h1>AquaGarden <em>Bench</em></h1>
-      <p>같은 핵심 요구사항, 스물여섯 번의 시도. 브라우저만으로 도는 3D 수족관.</p>
+      <p>같은 핵심 요구사항, 스물일곱 번의 시도. 브라우저만으로 도는 3D 수족관.</p>
     </div>
-    <p class="tally"><b id="tallyN">26</b> builds &nbsp;·&nbsp; <b id="tallySpan">16</b> months &nbsp;·&nbsp; <b>2</b> prompt variants</p>
+    <p class="tally"><b id="tallyN">27</b> builds &nbsp;·&nbsp; <b id="tallySpan">16</b> months &nbsp;·&nbsp; <b>2</b> prompt variants</p>
     <div class="seg" role="tablist" aria-label="보기 전환">
       <button role="tab" id="tabHome" aria-selected="true" aria-controls="paneHome">소개</button>
       <button role="tab" id="tabTank" aria-selected="false" aria-controls="paneTank">수조</button>
@@ -398,7 +398,7 @@ td.mark{text-align:center}
             <button class="btn" type="button" data-go="brief">프롬프트 전문</button>
           </div>
           <p class="facts">
-            <span><b id="homeN">26</b> builds</span>
+            <span><b id="homeN">27</b> builds</span>
             <span><b>3D</b> · WebGL</span>
             <span><b>1</b> 공통 요구사항</span>
             <span><b>2</b> 참고 사진</span>
@@ -795,6 +795,15 @@ const VERSIONS = [
     build:{label:"원 프롬프트 + 실행 검증",tone:"one",detail:"Claude Sonnet 5.6을 서브에이전트로 호출해 공통 원문과 참고 사진만 제공했습니다. 다른 버전 코드를 보지 않고 구현했고, advisor 와 다른 모델은 쓰지 않았습니다. 독립된 헤드리스 크롬(Playwright)으로 찍은 스크린샷을 참고 사진과 대조해 10회 보정했습니다. effort 는 호출에서 high 로 지정했습니다. 처음에는 effort 를 지정하지 않고(실제 medium) 만들었으나 Claude Opus 5.6 과 effort 를 맞추려고 high 로 새로 만들었고, medium 결과물은 수록하지 않았습니다. 무수정 단일 응답 측정은 아닙니다."},
     req:{sp:5,fish:36,light:2,quote:1},
     f:{shader:1,instancing:1,caustics:1,shadow:1,aces:1,fog:0,tube:0,boids:1}
+  },
+  {
+    slug:"claude-opus-4-6", name:"Claude Opus 4.6 · 2026.12", tool:"Claude Code 서브에이전트 · high", date:"2026-12-23", released:"2026-02-05",
+    repo:"https://github.com/outliner-coach/aquagarden-bench/blob/main/versions/claude-opus-4-6/index.html",
+    bytes:29025, lines:784, three:"0.160.0", cdn:"jsDelivr",
+    note:"3종 9마리(베타 1, 네온테트라 5, 구피 3). 조명은 밝기·색온도·환경광 슬라이더와 야간 모드를, 명언은 4개 분류(물고기·바위·수초·유목) 15개를 제공합니다. 드래그로 돌리고 스크롤로 확대하며, 가만히 두면 천천히 자동 회전합니다. 네온테트라는 이웃과 계산하지 않고 공유 중심점을 따라 움직여 보이드에서 제외했습니다. 코스틱은 무늬 없이 움직이는 점광원이고 유목은 원기둥 조합이라, 기법 표의 코스틱·튜브 항목은 빠졌습니다.",
+    build:{label:"원 프롬프트 + 실행 검증",tone:"one",detail:"Claude Opus 4.6을 서브에이전트로 호출해 공통 원문과 참고 사진만 제공했습니다. 다른 버전 코드를 보지 않고 구현했고, advisor 와 다른 모델은 쓰지 않았습니다. 독립된 헤드리스 크롬(Playwright)으로 찍은 스크린샷을 참고 사진과 대조해 3회 보정했습니다(밝기·안개, 클릭 처리 방식, 수초 밀도·기포 크기). effort 는 호출에서 high 로 지정했고, 실행 기록상 전 구간이 claude-opus-4-6 / high 였습니다. 03번은 같은 모델로 2026년 2월에 만든 버전이고, 이 버전은 Claude Opus 5.6(25번)과 같은 지시문·같은 제작 방식으로 맞춰 비교하려고 2026년 12월에 새로 만들었습니다. 한 번 만든 첫 결과를 그대로 수록했습니다. 무수정 단일 응답 측정은 아닙니다."},
+    req:{sp:3,fish:9,light:2,quote:1},
+    f:{shader:0,instancing:0,caustics:0,shadow:1,aces:1,fog:1,tube:0,boids:0}
   }
 ];
 

@@ -1,6 +1,6 @@
 # AquaGarden Bench
 
-같은 핵심 요구사항을 서로 다른 AI 모델에게 주고 받은 **브라우저 전용 3D 수족관** 스물여섯 개를,
+같은 핵심 요구사항을 서로 다른 AI 모델에게 주고 받은 **브라우저 전용 3D 수족관** 스물일곱 개를,
 한 페이지에서 골라 실행하고 비교하는 갤러리입니다.
 
 **라이브**: https://outliner-coach.github.io/aquagarden-bench/
@@ -9,8 +9,8 @@
 
 ## 공통 요구사항
 
-스물여섯 버전은 모두 같은 핵심 요구사항에서 출발했습니다.
-07·08을 제외한 스물네 개는 공통 프롬프트와 사진을, 2026년 5월의 07·08은 별도 문장과 같은 두 번째 사진을 사용했습니다.
+스물일곱 버전은 모두 같은 핵심 요구사항에서 출발했습니다.
+07·08을 제외한 스물다섯 개는 공통 프롬프트와 사진을, 2026년 5월의 07·08은 별도 문장과 같은 두 번째 사진을 사용했습니다.
 다만 **제작 조건은 서로 다릅니다** — 아래 「제작 조건」 절을 먼저 봐주세요.
 갤러리의 **프롬프트** 탭에서 원문과 이미지를 나란히 볼 수 있고,
 원문 파일은 [prompt.md](https://github.com/outliner-coach/aquagarden_gemini_flash_3.5/blob/main/prompt.md) 에 있습니다.
@@ -62,6 +62,7 @@
 | 24 | Gemini 4 Neon | Gemini API · 단일 응답 | [2026-11-18](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) | 2026-12-17 | 110 KB · 3,187줄 | 0.160.0 | 이 저장소 |
 | 25 | Claude Opus 5.6 | Claude Code 서브에이전트 · high | [2026-12-21](https://www.anthropic.com/news/claude-opus-5-6) | 2026-12-23 | 94 KB · 890줄 | 0.180.0 | 이 저장소 |
 | 26 | Claude Sonnet 5.6 | Claude Code 서브에이전트 · high | [2026-12-21](https://www.anthropic.com/news/claude-sonnet-5-6) | 2026-12-23 | 93 KB · 1,671줄 | 0.170.0 | 이 저장소 |
+| 27 | Claude Opus 4.6 · 2026.12 | Claude Code 서브에이전트 · high | [2026-02-05](https://www.anthropic.com/news/claude-opus-4-6) | 2026-12-23 | 28 KB · 784줄 | 0.160.0 | 이 저장소 |
 
 02는 최초 사용 모델인 Gemini 3의 출시일을 기준으로 정렬했습니다.
 10은 [GLM-5.3-Flash가 Ox Alpha라는 이름으로 테스트되던 기간](https://z.ai/blog/glm-5.3-flash)에 제작되어 정식 공개일보다 제작일이 앞섭니다.
@@ -69,9 +70,9 @@
 01·06·09·10 은 원본 저장소에서, 03·04·05 는 사내 슬랙에 공유된 첨부 파일에서,
 07·08 은 `/Users/friends/ai`의 과거 테스트 폴더에서 **수정 없이 그대로** 가져왔습니다.
 02 는 `gh-pages` 빌드를 그대로 받아 자산 경로만 상대 경로로 고쳤습니다.
-11번부터 26번까지는 이 저장소에서 처음 만들어졌습니다.
+11번부터 27번까지는 이 저장소에서 처음 만들어졌습니다.
 
-02 를 뺀 스물다섯 개는 HTML 파일 하나로 끝나고, 02 만 React 빌드라 번들이 함께 들어 있습니다.
+02 를 뺀 스물여섯 개는 HTML 파일 하나로 끝나고, 02 만 React 빌드라 번들이 함께 들어 있습니다.
 
 제외한 것: `aquagarden-for-builder`(요청에 따라).
 
@@ -81,7 +82,7 @@
 
 ```
 index.html                                  갤러리 (수조 · 비교표 · 프롬프트)
-assets/reference.jpg                        07·08을 제외한 스물네 버전의 공통 참고 이미지
+assets/reference.jpg                        07·08을 제외한 스물다섯 버전의 공통 참고 이미지
 assets/reference-2026-05.webp               07·08 이 공유한 2026년 5월 참고 이미지
 assets/og-image.jpg                         링크 미리보기 썸네일 (22 GPT-6.3 Astra 화면, 1200×630)
 versions/gpt-canvas/index.html              01
@@ -110,6 +111,7 @@ versions/gemini-4-carbon/index.html         23
 versions/gemini-4-neon/index.html           24
 versions/claude-opus-5-6/index.html         25
 versions/claude-sonnet-5-6/index.html       26
+versions/claude-opus-4-6/index.html         27
 ```
 
 갤러리는 선택한 버전 **하나만** iframe으로 불러옵니다.
@@ -180,6 +182,7 @@ python3 -m http.server 8790
 | 24 | Gemini 4 Neon | 원 프롬프트 · 단일 응답 | Gemini API(v1beta `generateContent`) 직접 호출. 도구 없이 API 단일 응답, 무수정. 첫 시도(최대 생각 단계 `xhigh`)는 출력 한도로 잘려 기본 생각 단계 `high`로 재시도. 원프롬프트 뒤에 제출 형식 두 줄만 덧붙임. 제작 중 검증 없음, 수록 후 브라우저에서 따로 확인 |
 | 25 | Claude Opus 5.6 | 원 프롬프트 + 실행 검증 | 서브에이전트로 호출해 공통 원문·사진만 제공, 타 버전 코드 참조 없이 구현. advisor·다른 모델 사용 금지. 독립된 헤드리스 크롬(Playwright)으로 스크린샷 대조·보정(5회 + NaN 화면 오류 수정 1회). effort 는 호출에서 지정하지 않았고 실행 기록상 `high`. advisor 를 부른 첫 실행은 코드 작성 전에 중단하고 버림. 무수정 단일 응답 측정은 아님 |
 | 26 | Claude Sonnet 5.6 | 원 프롬프트 + 실행 검증 | 서브에이전트로 호출해 공통 원문·사진만 제공, 타 버전 코드 참조 없이 구현. advisor·다른 모델 사용 금지. 독립된 헤드리스 크롬(Playwright)으로 스크린샷 대조·보정(10회). effort 는 호출에서 `high` 지정. 먼저 만든 `medium` 결과물은 수록하지 않음. 무수정 단일 응답 측정은 아님 |
+| 27 | Claude Opus 4.6 · 2026.12 | 원 프롬프트 + 실행 검증 | 서브에이전트로 호출해 공통 원문·사진만 제공, 타 버전 코드 참조 없이 구현. advisor·다른 모델 사용 금지. 독립된 헤드리스 크롬(Playwright)으로 스크린샷 대조·보정(3회). effort 는 호출에서 `high` 지정, 실행 기록상 전 구간 `claude-opus-4-6` / `high`. 무수정 단일 응답 측정은 아님 |
 
 특히 **02 는 순수 Gemini 3 결과물로 보기 어렵습니다.** 중간에 모델을 갈아탔습니다.
 
@@ -215,6 +218,7 @@ python3 -m http.server 8790
 | Gemini 4 Neon | 4종 13마리 | 있음 | 있음 |
 | Claude Opus 5.6 | 5종 30마리 | 있음 | 있음 |
 | Claude Sonnet 5.6 | 5종 36마리 | 있음 | 있음 |
+| Claude Opus 4.6 · 2026.12 | 3종 9마리 | 있음 | 있음 |
 
 - **GPT-5** — 파일 전체에 `<input>` 도 `<button>` 도 하나 없습니다. 조명 UI 자체를 만들지 않았습니다.
 - **Gemini 3 / Antigravity** — 씬 위 여섯 지점을 클릭해봤지만 DOM 이 전혀 변하지 않고,
@@ -223,7 +227,7 @@ python3 -m http.server 8790
 19·20·21 은 제작자가 브라우저로 확인하지 못했지만, 이 저장소에서 크롬으로 열어 세 개 모두 렌더링되고 콘솔 오류 없이(favicon 404 제외) 조명 조절과 클릭 명언이 동작하는 것을 확인했습니다.
 23·24 는 도구 없는 API 단일 응답이라 제작 중 검증이 없었고, 수록 후 같은 방식으로 확인했습니다. 두 버전 모두 갤러리 iframe 안에서 렌더링·조명 조절·클릭 명언이 동작하고 콘솔 오류가 없었습니다.
 
-스물여섯 버전 모두 물고기 3종 이상을 구현했습니다.
+스물일곱 버전 모두 물고기 3종 이상을 구현했습니다.
 
 ## 알려진 특이사항
 
@@ -427,3 +431,16 @@ Claude Sonnet 5.6을 서브에이전트(effort `high`)로 호출해 같은 조�
 - 조명 프리셋 4종(아침·한낮·노을·달빛)과 밝기·색온도·색 조명·색 조명 세기·빛 방향·빛줄기·물결 무늬 빛·뒷배경 밝기·켜기/끄기·하루 흐름 자동 재생. 12개 분류 명언 54개.
 - 안개는 셰이더의 깊이별 물색이고 유목은 직접 만든 관 메시라, 기법 표의 안개·튜브 항목은 빠졌습니다.
 - 바로 실행: https://outliner-coach.github.io/aquagarden-bench/#claude-sonnet-5-6
+
+## 27번 버전에 대하여
+
+Claude Opus 4.6을 서브에이전트(effort `high`)로 호출해 공통 원문과 사진만 제공해 만든 버전입니다.
+03번은 같은 모델로 2026년 2월에 만든 버전이고, 27번은 25번(Claude Opus 5.6)과 같은 지시문·같은 제작 방식으로 맞춰 비교하려고 2026년 12월에 새로 만들었습니다. 한 번 만든 첫 결과를 그대로 실었습니다.
+[제작·검증 기록](versions/claude-opus-4-6/README.md)과 [원프롬프트](versions/claude-opus-4-6/prompt.md)를 참고하세요.
+
+- three.js 0.160.0, 단일 HTML(784줄), 외부 에셋 없음.
+- 3종 9마리(베타 1, 네온테트라 5, 구피 3). 네온테트라는 이웃과 계산하지 않고 공유 중심점을 따라 움직입니다.
+- 밝기·색온도·환경광 슬라이더와 야간 모드. 4개 분류(물고기·바위·수초·유목) 명언 15개.
+- 드래그로 돌리고 스크롤로 확대합니다. 가만히 두면 천천히 자동 회전합니다.
+- 코스틱은 무늬 없이 움직이는 점광원이고 유목은 원기둥 조합이라, 기법 표의 코스틱·튜브 항목은 빠졌습니다.
+- 바로 실행: https://outliner-coach.github.io/aquagarden-bench/#claude-opus-4-6
